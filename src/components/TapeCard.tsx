@@ -77,13 +77,13 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
   const processingStatus = getProcessingProgress();
 
   return (
-    <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-500 border border-gray-200 overflow-hidden group hover-lift card-interactive animate-fade-in-up">
+    <div className="bg-white/95 backdrop-blur-md rounded-xl shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-200/50 overflow-hidden group hover-lift card-interactive animate-fade-in-up glass-effect">
       {/* Header Section */}
-      <div className="p-4 border-b border-gray-100 hover-slide">
+      <div className="p-4 border-b border-gray-100/50 hover-slide">
         <div className="flex items-start justify-between mb-3 animate-fade-in">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2 animate-slide-in-right">
-              <h3 className="text-lg font-bold text-gray-900 hover:text-green-600 transition-colors duration-300">
+              <h3 className="text-lg font-bold gradient-text hover:scale-105 transition-all duration-300 text-shadow">
                 شريط رقم {tape.tape_number}
               </h3>
               {tape.material_rating > 0 && (
@@ -103,7 +103,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
               <span className={`px-2 py-1 rounded-full text-xs font-medium border transition-all duration-300 hover-scale ${getCategoryColor(tape.category)}`}>
                 {tape.category}
               </span>
-              <span className={`px-2 py-1 rounded-full text-xs font-medium border transition-all duration-300 hover-scale ${getQualityColor(tape.audio_quality)}`}>
+              <span className={`px-2 py-1 rounded-full text-xs font-medium border transition-all duration-300 hover-scale neon-glow ${getQualityColor(tape.audio_quality)}`}>
                 <Star className="w-3 h-3 inline mr-1 animate-pulse-soft" />
                 {tape.audio_quality}
               </span>
@@ -113,7 +113,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
 
         {/* Main Topic */}
         {tape.main_topic && (
-          <div className="mb-3 p-2 bg-blue-50 rounded-lg border border-blue-200 hover-glow animate-fade-in-up">
+          <div className="mb-3 p-2 bg-blue-50/80 backdrop-blur-sm rounded-lg border border-blue-200/50 hover-glow animate-fade-in-up glass-effect">
             <div className="flex items-center gap-2 mb-1 animate-slide-in-right">
               <Target className="w-3 h-3 text-blue-600 animate-pulse-soft" />
               <span className="text-xs font-medium text-blue-700">الموضوع الرئيسي:</span>
@@ -128,7 +128,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
             <span className="text-xs font-medium text-gray-700">حالة المعالجة</span>
             <span className="text-xs text-gray-600 animate-scale-in">{processingStatus.progress}/{processingStatus.steps}</span>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-1.5 progress-bar">
+          <div className="w-full bg-gray-200/80 rounded-full h-1.5 progress-bar glass-effect">
             <div
               className={`h-1.5 rounded-full transition-all duration-1000 ${
                 processingStatus.percentage === 100 ? 'bg-green-600' :
@@ -142,7 +142,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
       </div>
 
       {/* Content Section */}
-      <div className="p-4 space-y-3 stagger-animation">
+      <div className="p-4 space-y-3 stagger-animation glass-effect">
         {/* Duration and Technical Info */}
         <div className="grid grid-cols-2 gap-3 animate-fade-in-up">
           <div className="flex items-center gap-2 text-gray-600 hover-scale transition-all duration-300">
@@ -332,7 +332,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
 
         {/* Transcription Preview */}
         {tape.transcription_text && (
-          <div className="bg-gray-50 rounded-lg p-2 border hover-glow transition-all duration-300 animate-fade-in-up">
+          <div className="bg-gray-50/80 backdrop-blur-sm rounded-lg p-2 border hover-glow transition-all duration-300 animate-fade-in-up glass-effect">
             <div className="flex items-center gap-2 mb-1 animate-slide-in-right">
               <FileText className="w-3 h-3 text-gray-500 animate-pulse-soft" />
               <span className="text-xs font-medium text-gray-700">نص التفريغ:</span>
@@ -352,11 +352,11 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
       </div>
 
       {/* Footer Actions */}
-      <div className="px-4 py-3 bg-gray-50/80 backdrop-blur-sm border-t border-gray-200 hover-slide">
+      <div className="px-4 py-3 bg-gray-50/60 backdrop-blur-md border-t border-gray-200/50 hover-slide glass-effect">
         <div className="flex items-center justify-between mb-2 animate-fade-in-up">
           <button
             onClick={() => onViewDetails(tape)}
-            className="flex items-center gap-2 text-green-600 hover:text-green-700 font-medium text-xs transition-all duration-300 hover-scale"
+            className="flex items-center gap-2 text-green-600 hover:text-green-700 font-medium text-xs transition-all duration-300 hover-scale neon-glow"
           >
             <Eye className="w-3 h-3 animate-pulse-soft" />
             عرض التفاصيل الكاملة
@@ -369,7 +369,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
                 href={tape.source_link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all duration-300 hover-scale hover-glow"
+                className="p-1.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50/80 rounded-lg transition-all duration-300 hover-scale hover-glow glass-effect"
                 title="رابط المصدر"
               >
                 <LinkIcon className="w-3 h-3 animate-pulse-soft" />
@@ -380,7 +380,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
                 href={tape.ready_link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1.5 text-green-600 hover:text-green-700 hover:bg-green-50 rounded-lg transition-all duration-300 hover-scale hover-glow"
+                className="p-1.5 text-green-600 hover:text-green-700 hover:bg-green-50/80 rounded-lg transition-all duration-300 hover-scale hover-glow glass-effect neon-glow"
                 title="رابط الجاهز"
               >
                 <Play className="w-3 h-3 animate-pulse-soft" />
@@ -391,7 +391,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
                 href={tape.download_link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1.5 text-purple-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition-all duration-300 hover-scale hover-glow"
+                className="p-1.5 text-purple-600 hover:text-purple-700 hover:bg-purple-50/80 rounded-lg transition-all duration-300 hover-scale hover-glow glass-effect"
                 title="تحميل"
               >
                 <Download className="w-3 h-3 animate-pulse-soft" />
@@ -402,11 +402,11 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
         
         {/* Edit/Delete Actions */}
         {(onEdit || onDelete) && (
-          <div className="flex justify-center gap-2 pt-2 border-t border-gray-200 stagger-animation">
+          <div className="flex justify-center gap-2 pt-2 border-t border-gray-200/50 stagger-animation">
             {onEdit && (
               <button
                 onClick={() => onEdit(tape)}
-                className="flex items-center gap-1 px-3 py-1.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all duration-300 text-xs font-medium hover-lift hover-glow"
+                className="flex items-center gap-1 px-3 py-1.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50/80 rounded-lg transition-all duration-300 text-xs font-medium hover-lift hover-glow glass-effect"
               >
                 <Edit className="w-3 h-3 animate-pulse-soft" />
                 تعديل
@@ -415,7 +415,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
             {onDelete && (
               <button
                 onClick={() => onDelete(tape)}
-                className="flex items-center gap-1 px-3 py-1.5 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-all duration-300 text-xs font-medium hover-lift hover-glow"
+                className="flex items-center gap-1 px-3 py-1.5 text-red-600 hover:text-red-700 hover:bg-red-50/80 rounded-lg transition-all duration-300 text-xs font-medium hover-lift hover-glow glass-effect"
               >
                 <Trash2 className="w-3 h-3 animate-wiggle" />
                 حذف

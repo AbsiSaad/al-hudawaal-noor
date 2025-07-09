@@ -159,28 +159,28 @@ function App() {
             </div>
             
             <div className="flex items-center gap-4 animate-slide-in-right">
-              <div className="flex items-center gap-2 stagger-animation">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleExport('pdf')}
-                  className="px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-all duration-300 flex items-center gap-2 hover-lift hover-slide"
+                  className="px-4 py-2 text-sm text-gray-700 bg-white/80 backdrop-blur-sm rounded-lg hover:bg-gray-50 transition-colors duration-200 flex items-center gap-2 border border-gray-200 shadow-sm"
                 >
-                  <Download className="w-4 h-4 icon-bounce" />
+                  <Download className="w-4 h-4" />
                   تصدير PDF
                 </button>
                 <button
                   onClick={() => handleExport('excel')}
-                  className="px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-all duration-300 flex items-center gap-2 hover-lift hover-slide"
+                  className="px-4 py-2 text-sm text-gray-700 bg-white/80 backdrop-blur-sm rounded-lg hover:bg-gray-50 transition-colors duration-200 flex items-center gap-2 border border-gray-200 shadow-sm"
                 >
-                  <Download className="w-4 h-4 icon-bounce" />
+                  <Download className="w-4 h-4" />
                   تصدير Excel
                 </button>
               </div>
               
               <button
                 onClick={() => setShowTapeForm(true)}
-                className="btn-primary px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-300 flex items-center gap-2 hover-glow animate-heartbeat"
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center gap-2 shadow-md"
               >
-                <Plus className="w-4 h-4 icon-spin" />
+                <Plus className="w-4 h-4" />
                 إضافة شريط
               </button>
             </div>
