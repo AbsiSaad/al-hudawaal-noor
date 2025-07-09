@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Download, BarChart3, Search, Archive, BookOpen, CheckCircle, AlertCircle } from 'lucide-react';
+import { Plus, Download, BarChart3, Search, Archive, BookOpen, CheckCircle, AlertCircle, Upload } from 'lucide-react';
 import { TapeForm } from './components/TapeForm';
 import { TapeCard } from './components/TapeCard';
 import { TapeDetails } from './components/TapeDetails';
@@ -7,6 +7,7 @@ import { TapeEditForm } from './components/TapeEditForm';
 import { DeleteConfirmDialog } from './components/DeleteConfirmDialog';
 import { SearchFiltersComponent } from './components/SearchFilters';
 import { Dashboard } from './components/Dashboard';
+import { ExcelImport } from './components/ExcelImport';
 import { useTapes } from './hooks/useTapes';
 import { Tape, SearchFilters } from './types/Tape';
 import { exportTapesPDF, exportTapesExcel, exportFilteredData, exportDashboardAnalytics } from './utils/exportUtils';
@@ -17,6 +18,7 @@ function App() {
   const { tapes, loading, error, addTape, updateTape, deleteTape, filterTapes } = useTapes();
   const [currentView, setCurrentView] = useState<View>('dashboard');
   const [showTapeForm, setShowTapeForm] = useState(false);
+  const [showExcelImport, setShowExcelImport] = useState(false);
   const [editingTape, setEditingTape] = useState<Tape | null>(null);
   const [deletingTape, setDeletingTape] = useState<Tape | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -85,6 +87,43 @@ function App() {
         type: 'error' 
       });
       setTimeout(() => setNotification(null), 5000);
+    }
+  };
+
+  const handleExcelImport = async (importedTapes: Omit<Tape, 'id' | 'created_at' | 'updated_at'>[]) => {
+    try {
+      let successCount = 0;
+      let errorCount = 0;
+      const errors: string[] = [];
+
+      for (const tape of importedTapes) {
+        try {
+          await addTape(tape);
+          successCount++;
+        } catch (err) {
+          errorCount++;
+          errors.push(`خطأ في استيراد الشريط ${tape.tape_number}: ${err instanceof Error ? err.message : 'خطأ غير معروف'}`);
+        }
+      }
+
+      setShowExcelImport(false);
+      
+      if (successCount > 0) {
+        setNotification({ 
+          message: `تم استيراد ${successCount} شريط بنجاح${errorCount > 0 ? ` مع ${errorCount} أخطاء` : ''}`, 
+          type: successCount === importedTapes.length ? 'success' : 'error'
+        });
+      } else {
+        setNotification({ 
+          message: `فشل في استيراد جميع الأشرطة. ${errors.slice(0, 3).join(', ')}`, 
+          type: 'error' 
+        });
+      }
+      
+      setTimeout(() => setNotification(null), 5000);
+    } catch (err) {
+      setNotification({ message: 'حدث خطأ في عملية الاستيراد', type: 'error' });
+      setTimeout(() => setNotification(null), 3000);
     }
   };
 
@@ -230,6 +269,14 @@ function App() {
               </div>
               
               <button
+                onClick={() => setShowExcelImport(true)}
+                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 flex items-center gap-2 shadow-md hover-lift"
+              >
+                <Upload className="w-4 h-4" />
+                استيراد Excel
+              </button>
+              
+              <button
                 onClick={() => setShowTapeForm(true)}
                 className="px-4 py-2 bg-emerald-gradient text-white rounded-lg hover:shadow-emerald transition-all duration-200 flex items-center gap-2 shadow-md hover-lift"
               >
@@ -345,6 +392,13 @@ function App() {
             />
           </div>
         </div>
+      )}
+
+      {showExcelImport && (
+        <ExcelImport
+          onImport={handleExcelImport}
+          onClose={() => setShowExcelImport(false)}
+        />
       )}
 
       {editingTape && (
