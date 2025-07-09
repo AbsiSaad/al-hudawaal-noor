@@ -784,8 +784,16 @@ input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus 
 
 /* User menu specific z-index fix */
 .user-menu-dropdown {
-  z-index: 9999 !important;
+  z-index: 99999 !important;
   position: fixed !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+}
+
+/* Enhanced backdrop blur for user menu */
+.user-menu-backdrop {
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
 }
 
 /* Dark mode support */
