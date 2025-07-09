@@ -121,20 +121,36 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
 
   const getAverageDuration = (tapes: Tape[]) => {
     if (tapes.length === 0) return 0;
-    return getTotalDuration(tapes) / tapes.length;
+    const totalSeconds = getTotalDuration(tapes);
+    return Math.floor(totalSeconds / tapes.length);
   };
 
   const formatDuration = (seconds: number) => {
+    if (isNaN(seconds) || seconds < 0) return '00:00:00';
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
+    const secs = Math.floor(seconds % 60);
     return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
   const getCategoryStats = (tapes: Tape[]) => {
     const stats = tapes.reduce((acc, tape) => {
-      if (!acc[tape.category]) {
-        acc[tape.category] = { count: 0, duration: 0 };
+      try {
+        const parts = tape.duration.split(':').map(Number);
+        if (parts.length === 2) {
+          // Format HH:MM
+          const [hours, minutes] = parts;
+          return total + (hours * 3600) + (minutes * 60);
+        } else if (parts.length === 3) {
+          // Format HH:MM:SS
+          const [hours, minutes, seconds] = parts;
+          return total + (hours * 3600) + (minutes * 60) + (seconds || 0);
+        }
+        return total;
+      } catch (error) {
+        console.warn(`Invalid duration format: ${tape.duration}`);
+        return total;
+      }
       }
       acc[tape.category].count++;
       
@@ -489,7 +505,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-animation">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-animation animate-fade-in-up">
         {/* Category Distribution */}
         <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
           <h3 className="text-lg font-semibold gradient-text mb-4 flex items-center gap-2 animate-slide-in-right">
@@ -552,38 +568,26 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
           </div>
         </div>
         
-        {/* Export buttons for dashboard */}
-        <div className="flex items-center justify-center gap-3 pt-4 border-t border-slate-200">
-          <button
-            onClick={() => handleExportDashboard('pdf')}
-            className="px-4 py-2 text-sm text-white bg-rose-gradient rounded-lg hover:shadow-orange transition-all duration-200 flex items-center gap-2 shadow-md hover-lift"
-          >
-            <FileDown className="w-4 h-4" />
-            تصدير التحليلات PDF
-          </button>
-          <button
-            onClick={() => handleExportDashboard('excel')}
-            className="px-4 py-2 text-sm text-white bg-emerald-gradient rounded-lg hover:shadow-emerald transition-all duration-200 flex items-center gap-2 shadow-md hover-lift"
-          >
-            <FileDown className="w-4 h-4" />
-            تصدير التحليلات Excel
-          </button>
-        </div>
 
         {/* Broadcast Evaluation */}
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <CheckCircle className="w-5 h-5" />
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <CheckCircle className="w-5 h-5 animate-pulse-soft text-green-500" />
             تقييم إمكانية البث
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-4 stagger-animation">
             {analytics.broadcastStats.map(({ evaluation, count, percentage }) => (
-              <div key={evaluation} className="flex items-center justify-between">
-                <span className="text-sm font-medium text-gray-700">{evaluation}</span>
-                <div className="flex items-center gap-2">
-                  <div className="w-32 bg-gray-200 rounded-full h-2">
+              <div key={evaluation} className="animate-fade-in-up hover-scale transition-all duration-300">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-slate-700">{evaluation}</span>
+                  <span className="text-sm text-slate-600 font-medium">
+                    {count} ({percentage}%)
+                  </span>
+                </div>
+                <div className="relative">
+                  <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
                     <div
-                      className="bg-purple-600 h-2 rounded-full"
+                      className="bg-purple-500 h-3 rounded-full transition-all duration-1000 progress-bar shadow-purple"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
@@ -597,25 +601,32 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
         </div>
 
         {/* Noise Types */}
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <Zap className="w-5 h-5" />
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <Zap className="w-5 h-5 animate-pulse-soft text-orange-500" />
             أنواع الشوشرة
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-4 stagger-animation">
             {analytics.noiseStats.map(({ type, count, percentage }) => (
-              <div key={type} className="flex items-center justify-between">
-                <span className="text-sm font-medium text-gray-700">{type}</span>
-                <div className="flex items-center gap-2">
-                  <div className="w-32 bg-gray-200 rounded-full h-2">
+              <div key={type} className="animate-fade-in-up hover-scale transition-all duration-300">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-slate-700">{type}</span>
+                  <span className="text-sm text-slate-600 font-medium">
+                    {count} ({percentage}%)
+                  </span>
+                </div>
+                <div className="relative">
+                  <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
                     <div
-                      className="bg-orange-600 h-2 rounded-full"
+                      className="bg-orange-500 h-3 rounded-full transition-all duration-1000 progress-bar shadow-orange"
                       style={{ width: `${percentage}%` }}
                     />
                   </div>
-                  <span className="text-sm text-gray-600 w-16 text-right">
-                    {count} ({percentage}%)
-                  </span>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="text-xs font-medium text-white drop-shadow-sm">
+                      {percentage}%
+                    </span>
+                  </div>
                 </div>
               </div>
             ))}
@@ -626,14 +637,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       {/* Team Performance */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Study Assignees */}
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <Users className="w-5 h-5" />
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <Users className="w-5 h-5 animate-pulse-soft text-blue-500" />
             أداء فريق الدراسة
           </h3>
-          <div className="space-y-4">
+          <div className="space-y-4 stagger-animation max-h-64 overflow-y-auto">
             {analytics.assigneeStats.study.map(({ assignee, count, avgRating }) => (
-              <div key={assignee} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+              <div key={assignee} className="flex items-center justify-between p-4 bg-gradient-to-r from-slate-50 to-blue-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-fade-in-up">
                 <div>
                   <p className="font-medium text-gray-900">{assignee}</p>
                   <p className="text-sm text-gray-600">{count} شريط</p>
@@ -657,30 +668,30 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
         </div>
 
         {/* Editing Assignees */}
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <Zap className="w-5 h-5" />
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <Zap className="w-5 h-5 animate-pulse-soft text-purple-500" />
             أداء فريق التحرير
           </h3>
-          <div className="space-y-4">
+          <div className="space-y-4 stagger-animation max-h-64 overflow-y-auto">
             {analytics.assigneeStats.editing.map(({ assignee, count, avgRating }) => (
-              <div key={assignee} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+              <div key={assignee} className="flex items-center justify-between p-4 bg-gradient-to-r from-slate-50 to-purple-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-fade-in-up">
                 <div>
-                  <p className="font-medium text-gray-900">{assignee}</p>
-                  <p className="text-sm text-gray-600">{count} شريط</p>
+                  <p className="font-semibold text-slate-900 animate-slide-in-right">{assignee}</p>
+                  <p className="text-sm text-slate-600 animate-fade-in">{count} شريط</p>
                 </div>
                 <div className="text-right">
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1 animate-scale-in">
                     {[...Array(5)].map((_, i) => (
                       <Star
                         key={i}
-                        className={`w-4 h-4 ${
-                          i < Math.round(avgRating) ? 'text-yellow-400 fill-current' : 'text-gray-300'
+                        className={`w-4 h-4 transition-all duration-300 ${
+                          i < Math.round(avgRating) ? 'text-amber-400 fill-current animate-heartbeat' : 'text-slate-300'
                         }`}
                       />
                     ))}
                   </div>
-                  <p className="text-sm text-gray-600">{avgRating.toFixed(1)}</p>
+                  <p className="text-sm text-slate-600 font-medium animate-fade-in">{avgRating.toFixed(1)}</p>
                 </div>
               </div>
             ))}
@@ -689,55 +700,73 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Rating Distribution */}
-      <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Award className="w-5 h-5" />
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+          <Award className="w-5 h-5 animate-pulse-soft text-amber-500" />
           توزيع تقييمات المواد
         </h3>
-        <div className="grid grid-cols-5 gap-4">
+        <div className="grid grid-cols-5 gap-6 stagger-animation">
           {analytics.ratingDistribution.map(({ rating, count, percentage }) => (
-            <div key={rating} className="text-center p-4 bg-gray-50 rounded-lg">
-              <div className="flex items-center justify-center gap-1 mb-2">
+            <div key={rating} className="text-center p-6 bg-gradient-to-br from-slate-50 to-amber-50 rounded-xl hover-lift transition-all duration-300 border border-slate-200 animate-scale-in">
+              <div className="flex items-center justify-center gap-1 mb-3 animate-bounce-in">
                 {[...Array(rating)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 text-yellow-400 fill-current" />
+                  <Star key={i} className="w-4 h-4 text-amber-400 fill-current animate-heartbeat" />
                 ))}
               </div>
-              <p className="text-2xl font-bold text-gray-900">{count}</p>
-              <p className="text-sm text-gray-600">{percentage}%</p>
+              <p className="text-3xl font-bold gradient-text animate-scale-in">{count}</p>
+              <p className="text-sm text-slate-600 font-medium animate-fade-in">{percentage}%</p>
+              <div className="mt-2 w-full bg-slate-200 rounded-full h-2">
+                <div
+                  className="bg-amber-500 h-2 rounded-full transition-all duration-1000 progress-bar"
+                  style={{ width: `${percentage}%` }}
+                />
+              </div>
             </div>
           ))}
         </div>
       </div>
 
       {/* Top Content Areas */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-animation animate-fade-in-up">
         {/* Top Question Types */}
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <Tag className="w-5 h-5" />
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <Tag className="w-5 h-5 animate-pulse-soft text-green-500" />
             أكثر أنواع الأسئلة شيوعاً
           </h3>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4 stagger-animation max-h-64 overflow-y-auto">
             {analytics.topQuestionTypes.map(({ type, count }) => (
-              <div key={type} className="text-center p-4 bg-gray-50 rounded-lg">
-                <p className="text-2xl font-bold text-green-600">{count}</p>
-                <p className="text-sm text-gray-700">{type}</p>
+              <div key={type} className="text-center p-4 bg-gradient-to-br from-slate-50 to-green-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-scale-in">
+                <p className="text-2xl font-bold text-emerald-600 animate-scale-in">{count}</p>
+                <p className="text-sm text-slate-700 font-medium animate-fade-in">{type}</p>
+                <div className="mt-2 w-full bg-slate-200 rounded-full h-1">
+                  <div
+                    className="bg-emerald-500 h-1 rounded-full transition-all duration-1000"
+                    style={{ width: `${(count / Math.max(...analytics.topQuestionTypes.map(q => q.count))) * 100}%` }}
+                  />
+                </div>
               </div>
             ))}
           </div>
         </div>
 
         {/* Top Subjects */}
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <FileText className="w-5 h-5" />
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <FileText className="w-5 h-5 animate-pulse-soft text-blue-500" />
             أكثر المواضيع شيوعاً
           </h3>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4 stagger-animation max-h-64 overflow-y-auto">
             {analytics.topSubjects.map(({ subject, count }) => (
-              <div key={subject} className="text-center p-4 bg-gray-50 rounded-lg">
-                <p className="text-2xl font-bold text-blue-600">{count}</p>
-                <p className="text-sm text-gray-700">{subject}</p>
+              <div key={subject} className="text-center p-4 bg-gradient-to-br from-slate-50 to-blue-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-scale-in">
+                <p className="text-2xl font-bold text-blue-600 animate-scale-in">{count}</p>
+                <p className="text-sm text-slate-700 font-medium animate-fade-in">{subject}</p>
+                <div className="mt-2 w-full bg-slate-200 rounded-full h-1">
+                  <div
+                    className="bg-blue-500 h-1 rounded-full transition-all duration-1000"
+                    style={{ width: `${(count / Math.max(...analytics.topSubjects.map(s => s.count))) * 100}%` }}
+                  />
+                </div>
               </div>
             ))}
           </div>
@@ -745,34 +774,121 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Material Classifications */}
-      <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Target className="w-5 h-5" />
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+          <Target className="w-5 h-5 animate-pulse-soft text-purple-500" />
           التقسيم الموضوعي للمواد
         </h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 stagger-animation max-h-64 overflow-y-auto">
           {analytics.materialClassificationStats.map(({ classification, count }) => (
-            <div key={classification} className="text-center p-4 bg-gray-50 rounded-lg">
-              <p className="text-2xl font-bold text-purple-600">{count}</p>
-              <p className="text-sm text-gray-700">{classification}</p>
+            <div key={classification} className="text-center p-4 bg-gradient-to-br from-slate-50 to-purple-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-scale-in">
+              <p className="text-2xl font-bold text-purple-600 animate-scale-in">{count}</p>
+              <p className="text-sm text-slate-700 font-medium animate-fade-in">{classification}</p>
+              <div className="mt-2 w-full bg-slate-200 rounded-full h-1">
+                <div
+                  className="bg-purple-500 h-1 rounded-full transition-all duration-1000"
+                  style={{ width: `${(count / Math.max(...analytics.materialClassificationStats.map(m => m.count))) * 100}%` }}
+                />
+              </div>
             </div>
           ))}
         </div>
       </div>
 
       {/* Monthly Activity */}
-      <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-          <Calendar className="w-5 h-5" />
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+          <Calendar className="w-5 h-5 animate-pulse-soft text-indigo-500" />
           النشاط الشهري
         </h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 stagger-animation max-h-64 overflow-y-auto">
           {analytics.monthlyStats.map(({ month, count }) => (
-            <div key={month} className="text-center p-4 bg-gray-50 rounded-lg">
-              <p className="text-2xl font-bold text-indigo-600">{count}</p>
-              <p className="text-sm text-gray-700">{month}</p>
+            <div key={month} className="text-center p-4 bg-gradient-to-br from-slate-50 to-indigo-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-scale-in">
+              <p className="text-2xl font-bold text-indigo-600 animate-scale-in">{count}</p>
+              <p className="text-sm text-slate-700 font-medium animate-fade-in">{month}</p>
+              <div className="mt-2 w-full bg-slate-200 rounded-full h-1">
+                <div
+                  className="bg-indigo-500 h-1 rounded-full transition-all duration-1000"
+                  style={{ width: `${(count / Math.max(...analytics.monthlyStats.map(m => m.count))) * 100}%` }}
+                />
+              </div>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Performance Overview Chart */}
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+          <TrendingUp className="w-5 h-5 animate-pulse-soft text-emerald-500" />
+          نظرة عامة على الأداء
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation">
+          <div className="text-center p-6 bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl border border-emerald-200 animate-scale-in">
+            <div className="w-16 h-16 mx-auto mb-4 bg-emerald-100 rounded-full flex items-center justify-center">
+              <CheckCircle className="w-8 h-8 text-emerald-600 animate-heartbeat" />
+            </div>
+            <p className="text-2xl font-bold text-emerald-600 animate-scale-in">
+              {((analytics.processingStats.withStudyDuration / analytics.totalTapes) * 100).toFixed(0)}%
+            </p>
+            <p className="text-sm text-emerald-700 font-medium animate-fade-in">معدل الدراسة</p>
+            <div className="mt-3 w-full bg-emerald-200 rounded-full h-2">
+              <div
+                className="bg-emerald-500 h-2 rounded-full transition-all duration-1000 progress-bar"
+                style={{ width: `${((analytics.processingStats.withStudyDuration / analytics.totalTapes) * 100)}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="text-center p-6 bg-gradient-to-br from-blue-50 to-sky-50 rounded-xl border border-blue-200 animate-scale-in">
+            <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+              <Zap className="w-8 h-8 text-blue-600 animate-pulse-soft" />
+            </div>
+            <p className="text-2xl font-bold text-blue-600 animate-scale-in">
+              {((analytics.processingStats.withEditingDuration / analytics.totalTapes) * 100).toFixed(0)}%
+            </p>
+            <p className="text-sm text-blue-700 font-medium animate-fade-in">معدل التحرير</p>
+            <div className="mt-3 w-full bg-blue-200 rounded-full h-2">
+              <div
+                className="bg-blue-500 h-2 rounded-full transition-all duration-1000 progress-bar"
+                style={{ width: `${((analytics.processingStats.withEditingDuration / analytics.totalTapes) * 100)}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="text-center p-6 bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl border border-purple-200 animate-scale-in">
+            <div className="w-16 h-16 mx-auto mb-4 bg-purple-100 rounded-full flex items-center justify-center">
+              <Star className="w-8 h-8 text-purple-600 animate-heartbeat" />
+            </div>
+            <p className="text-2xl font-bold text-purple-600 animate-scale-in">
+              {analytics.ratingDistribution.reduce((sum, item) => sum + item.count, 0) > 0 ? 
+                ((analytics.ratingDistribution.reduce((sum, item) => sum + item.count, 0) / analytics.totalTapes) * 100).toFixed(0) : 0}%
+            </p>
+            <p className="text-sm text-purple-700 font-medium animate-fade-in">معدل التقييم</p>
+            <div className="mt-3 w-full bg-purple-200 rounded-full h-2">
+              <div
+                className="bg-purple-500 h-2 rounded-full transition-all duration-1000 progress-bar"
+                style={{ width: `${analytics.ratingDistribution.reduce((sum, item) => sum + item.count, 0) > 0 ? 
+                  ((analytics.ratingDistribution.reduce((sum, item) => sum + item.count, 0) / analytics.totalTapes) * 100) : 0}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="text-center p-6 bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl border border-orange-200 animate-scale-in">
+            <div className="w-16 h-16 mx-auto mb-4 bg-orange-100 rounded-full flex items-center justify-center">
+              <Activity className="w-8 h-8 text-orange-600 animate-float" />
+            </div>
+            <p className="text-2xl font-bold text-orange-600 animate-scale-in">
+              {((analytics.processingStats.withBroadcastEval / analytics.totalTapes) * 100).toFixed(0)}%
+            </p>
+            <p className="text-sm text-orange-700 font-medium animate-fade-in">جاهزية البث</p>
+            <div className="mt-3 w-full bg-orange-200 rounded-full h-2">
+              <div
+                className="bg-orange-500 h-2 rounded-full transition-all duration-1000 progress-bar"
+                style={{ width: `${((analytics.processingStats.withBroadcastEval / analytics.totalTapes) * 100)}%` }}
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>
