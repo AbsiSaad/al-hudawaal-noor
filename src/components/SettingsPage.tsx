@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Settings, User, Bell, Shield, Palette, Database, Download, Upload, RefreshCw, Save, Eye, EyeOff, Mail, Lock, Globe, Moon, Sun, Monitor, Volume2, VolumeX, Smartphone, Laptop, Tablet, HardDrive, Cloud, Wifi, WifiOff, CheckCircle, AlertCircle, Info, Trash2, RotateCcw } from 'lucide-react';
+import { Settings, User, Bell, Shield, Palette, Database, Download, Upload, RefreshCw, Save, Eye, EyeOff, Mail, Lock, Globe, Moon, Sun, Monitor, Volume2, VolumeX, Smartphone, Laptop, Tablet, HardDrive, Cloud, Wifi, WifiOff, CheckCircle, AlertCircle, Info, Trash2, RotateCcw, ArrowRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 interface SettingsSection {
@@ -723,7 +723,7 @@ export const SettingsPage: React.FC = () => {
     <div className="space-y-6 animate-fade-in-up">
       {/* Notification */}
       {notification && (
-        <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg notification-enter hover-lift ${
+        <div className={`fixed top-16 right-4 z-[10000] p-4 rounded-lg shadow-lg notification-enter hover-lift ${
           notification.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-emerald' : 
           notification.type === 'error' ? 'bg-red-50 text-red-700 border border-red-200 shadow-orange' :
           'bg-blue-50 text-blue-700 border border-blue-200 shadow-blue'
@@ -744,12 +744,21 @@ export const SettingsPage: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between animate-slide-in-right">
         <div>
-          <h2 className="text-2xl font-bold gradient-text flex items-center gap-3">
+          <div className="flex items-center gap-3 mb-2">
+            <button
+              onClick={() => window.history.back()}
+              className="p-2 hover:bg-gray-100 rounded-lg transition-all duration-200 hover-scale"
+              title="العودة"
+            >
+              <ArrowRight className="w-5 h-5 text-slate-600" />
+            </button>
+            <h2 className="text-2xl font-bold gradient-text flex items-center gap-3">
             <div className="p-2 bg-emerald-100 rounded-lg hover-rotate animate-glow">
               <Settings className="w-6 h-6 text-emerald-600 animate-pulse-soft" />
             </div>
             الإعدادات
           </h2>
+          </div>
           <p className="text-slate-600 animate-fade-in mt-1">تخصيص تفضيلاتك وإعدادات التطبيق</p>
         </div>
       </div>

@@ -800,7 +800,7 @@ input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus 
 
 /* User menu specific z-index fix */
 .user-menu-dropdown {
-  z-index: 99999999 !important;
+  z-index: 9999 !important;
   position: fixed !important;
   background: rgba(255, 255, 255, 0.98) !important;
   backdrop-filter: blur(20px) !important;
@@ -817,7 +817,7 @@ input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus 
 
 /* Enhanced backdrop blur for user menu */
 .user-menu-backdrop {
-  z-index: 99999998 !important;
+  z-index: 9998 !important;
   backdrop-filter: blur(4px) !important;
   -webkit-backdrop-filter: blur(4px) !important;
   background: rgba(0, 0, 0, 0.05) !important;
@@ -825,7 +825,7 @@ input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus 
 
 /* User menu button positioning */
 .user-menu-button {
-  z-index: 999 !important;
+  z-index: 1001 !important;
   position: relative !important;
 }
 
@@ -844,7 +844,7 @@ input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus 
 }
 
 .notification-enter {
-  z-index: 9999 !important;
+  z-index: 10000 !important;
 }
 
 /* Dashboard and other elements should have lower z-index */

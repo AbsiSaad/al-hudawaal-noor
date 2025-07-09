@@ -2,10 +2,17 @@ import React, { useState, useRef, useEffect } from 'react';
 import { User, LogOut, Settings, Shield, ChevronDown, Mail, Calendar, UserCheck, Crown, Activity, Bell, HelpCircle, Bookmark, History, Palette, Globe } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
-export const UserMenu: React.FC = () => {
+interface UserMenuProps {
+  onNavigate?: (view: string) => void;
+}
+
+export const UserMenu: React.FC<UserMenuProps> = ({ onNavigate }) => {
   const { user, signOut } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+  const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [language, setLanguage] = useState<'ar' | 'en'>('ar');
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -77,62 +84,124 @@ export const UserMenu: React.FC = () => {
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
   };
 
+  const showNotification = (message: string, type: 'success' | 'error' | 'info' = 'success') => {
+    setNotification({ message, type });
+    setTimeout(() => setNotification(null), 3000);
+  };
+
+  const handleProfileClick = () => {
+    setIsOpen(false);
+    showNotification('سيتم إضافة صفحة الملف الشخصي قريباً', 'info');
+  };
+
+  const handleSettingsClick = () => {
+    setIsOpen(false);
+    if (onNavigate) {
+      onNavigate('settings');
+    }
+    showNotification('تم الانتقال إلى الإعدادات', 'success');
+  };
+
+  const handleNotificationsClick = () => {
+    setIsOpen(false);
+    showNotification('سيتم إضافة نظام الإشعارات قريباً', 'info');
+  };
+
+  const handleBookmarksClick = () => {
+    setIsOpen(false);
+    showNotification('سيتم إضافة نظام المفضلة قريباً', 'info');
+  };
+
+  const handleHistoryClick = () => {
+    setIsOpen(false);
+    showNotification('سيتم إضافة سجل النشاط قريباً', 'info');
+  };
+
+  const handleSecurityClick = () => {
+    setIsOpen(false);
+    showNotification('سيتم إضافة إعدادات الأمان قريباً', 'info');
+  };
+
+  const handleAppearanceClick = () => {
+    setIsOpen(false);
+    showNotification('سيتم إضافة إعدادات المظهر قريباً', 'info');
+  };
+
+  const handleHelpClick = () => {
+    setIsOpen(false);
+    showNotification('سيتم إضافة نظام المساعدة قريباً', 'info');
+  };
+
+  const handleThemeToggle = () => {
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    setTheme(newTheme);
+    showNotification(`تم التبديل إلى المظهر ${newTheme === 'light' ? 'الفاتح' : 'الداكن'}`, 'success');
+    // Here you would implement actual theme switching logic
+  };
+
+  const handleLanguageToggle = () => {
+    const newLanguage = language === 'ar' ? 'en' : 'ar';
+    setLanguage(newLanguage);
+    showNotification(`Language switched to ${newLanguage === 'ar' ? 'Arabic' : 'English'}`, 'success');
+    // Here you would implement actual language switching logic
+  };
+
   const menuItems = [
     {
       icon: User,
       label: 'الملف الشخصي',
       description: 'إدارة معلوماتك الشخصية',
       color: 'blue',
-      action: () => setIsOpen(false)
+      action: handleProfileClick
     },
     {
       icon: Settings,
       label: 'الإعدادات',
       description: 'تخصيص تفضيلاتك',
       color: 'purple',
-      action: () => setIsOpen(false)
+      action: handleSettingsClick
     },
     {
       icon: Bell,
       label: 'الإشعارات',
       description: 'إدارة التنبيهات',
       color: 'amber',
-      action: () => setIsOpen(false)
+      action: handleNotificationsClick
     },
     {
       icon: Bookmark,
       label: 'المفضلة',
       description: 'الأشرطة المحفوظة',
       color: 'emerald',
-      action: () => setIsOpen(false)
+      action: handleBookmarksClick
     },
     {
       icon: History,
       label: 'السجل',
       description: 'نشاطك الأخير',
       color: 'slate',
-      action: () => setIsOpen(false)
+      action: handleHistoryClick
     },
     {
       icon: Shield,
       label: 'الأمان والخصوصية',
       description: 'حماية حسابك',
       color: 'red',
-      action: () => setIsOpen(false)
+      action: handleSecurityClick
     },
     {
       icon: Palette,
       label: 'المظهر',
       description: 'تخصيص الواجهة',
       color: 'pink',
-      action: () => setIsOpen(false)
+      action: handleAppearanceClick
     },
     {
       icon: HelpCircle,
       label: 'المساعدة والدعم',
       description: 'الحصول على المساعدة',
       color: 'indigo',
-      action: () => setIsOpen(false)
+      action: handleHelpClick
     }
   ];
 
@@ -167,7 +236,28 @@ export const UserMenu: React.FC = () => {
   if (!user) return null;
 
   return (
-    <div className="relative" ref={menuRef}>
+    <>
+      {/* Notification */}
+      {notification && (
+        <div className={`fixed top-16 right-4 z-[10000] p-4 rounded-lg shadow-lg notification-enter hover-lift ${
+          notification.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-emerald' : 
+          notification.type === 'error' ? 'bg-red-50 text-red-700 border border-red-200 shadow-orange' :
+          'bg-blue-50 text-blue-700 border border-blue-200 shadow-blue'
+        }`}>
+          <div className="flex items-center gap-2">
+            {notification.type === 'success' ? (
+              <UserCheck className="w-5 h-5 animate-bounce-in" />
+            ) : notification.type === 'error' ? (
+              <Shield className="w-5 h-5 animate-wiggle" />
+            ) : (
+              <Bell className="w-5 h-5 animate-pulse-soft" />
+            )}
+            <span>{notification.message}</span>
+          </div>
+        </div>
+      )}
+
+      <div className="relative" ref={menuRef}>
       <button
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
@@ -277,13 +367,19 @@ export const UserMenu: React.FC = () => {
             {/* Enhanced Quick Actions */}
             <div className="border-t border-slate-200/50 p-4 bg-gradient-to-r from-slate-50/50 to-gray-50/30">
               <div className="grid grid-cols-2 gap-2 mb-3">
-                <button className="flex items-center justify-center gap-2 px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-all duration-300 hover-lift text-sm font-medium">
+                <button 
+                  onClick={handleLanguageToggle}
+                  className="flex items-center justify-center gap-2 px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-all duration-300 hover-lift text-sm font-medium"
+                >
                   <Globe className="w-4 h-4" />
-                  العربية
+                  {language === 'ar' ? 'العربية' : 'English'}
                 </button>
-                <button className="flex items-center justify-center gap-2 px-3 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-all duration-300 hover-lift text-sm font-medium">
+                <button 
+                  onClick={handleThemeToggle}
+                  className="flex items-center justify-center gap-2 px-3 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-all duration-300 hover-lift text-sm font-medium"
+                >
                   <Palette className="w-4 h-4" />
-                  فاتح
+                  {theme === 'light' ? 'فاتح' : 'داكن'}
                 </button>
               </div>
             </div>
@@ -306,6 +402,7 @@ export const UserMenu: React.FC = () => {
           </div>
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 };

@@ -321,7 +321,7 @@ function AppContent() {
               
               {/* User Menu */}
               <div className="user-menu-button" style={{ zIndex: 1001 }}>
-                <UserMenu />
+                <UserMenu onNavigate={setCurrentView} />
               </div>
             </div>
           </div>
