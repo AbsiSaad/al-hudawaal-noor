@@ -292,13 +292,13 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
           <Tag className="w-4 h-4" />
           التقسيم الموضوعي للمادة
         </label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto p-2 border border-gray-200 rounded-lg">
           {materialClassificationOptions.map(classification => (
             <button
               key={classification}
               type="button"
               onClick={() => handleTagToggle(classification, 'material_classification')}
-              className={`px-3 py-1 rounded-full text-sm transition-all ${
+              className={`px-3 py-1 rounded-full text-sm transition-all flex-shrink-0 ${
                 formData.material_classification.includes(classification)
                   ? 'bg-green-100 text-green-700 border border-green-300'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -315,13 +315,13 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
           <Tag className="w-4 h-4" />
           نوع الأسئلة
         </label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto p-2 border border-gray-200 rounded-lg">
           {questionTypeOptions.map(type => (
             <button
               key={type}
               type="button"
               onClick={() => handleTagToggle(type, 'question_types')}
-              className={`px-3 py-1 rounded-full text-sm transition-all ${
+              className={`px-3 py-1 rounded-full text-sm transition-all flex-shrink-0 ${
                 formData.question_types.includes(type)
                   ? 'bg-green-100 text-green-700 border border-green-300'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -338,13 +338,13 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
           <Tag className="w-4 h-4" />
           التقسيم الموضوعي
         </label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto p-2 border border-gray-200 rounded-lg">
           {subjectOptions.map(subject => (
             <button
               key={subject}
               type="button"
               onClick={() => handleTagToggle(subject, 'subject_classification')}
-              className={`px-3 py-1 rounded-full text-sm transition-all ${
+              className={`px-3 py-1 rounded-full text-sm transition-all flex-shrink-0 ${
                 formData.subject_classification.includes(subject)
                   ? 'bg-green-100 text-green-700 border border-green-300'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -398,7 +398,7 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
           value={formData.transcription_text}
           onChange={(e) => setFormData(prev => ({ ...prev, transcription_text: e.target.value }))}
           rows={4}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
           placeholder="أدخل نص تفريغ الشريط هنا..."
         />
       </div>
@@ -586,10 +586,10 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex">
+      <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl h-[90vh] overflow-hidden flex">
         {/* Sidebar */}
-        <div className="w-80 bg-gray-50 border-r border-gray-200 flex flex-col">
-          <div className="p-6 border-b border-gray-200">
+        <div className="w-80 bg-gray-50 border-r border-gray-200 flex flex-col flex-shrink-0">
+          <div className="p-6 border-b border-gray-200 flex-shrink-0">
             <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
               <Plus className="w-5 h-5 text-green-600" />
               إضافة شريط جديد
@@ -597,7 +597,7 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
             <p className="text-sm text-gray-600 mt-1">املأ البيانات في الأقسام التالية</p>
           </div>
 
-          <div className="flex-1 p-4 space-y-2">
+          <div className="flex-1 p-4 space-y-2 overflow-y-auto">
             {sections.map((section) => {
               const isActive = activeSection === section.id;
               const isCompleted = getCompletionStatus(section.id);
@@ -632,7 +632,7 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
             })}
           </div>
 
-          <div className="p-4 border-t border-gray-200">
+          <div className="p-4 border-t border-gray-200 flex-shrink-0">
             <div className="flex items-center justify-between text-sm text-gray-600">
               <span>التقدم</span>
               <span>{sections.filter(s => getCompletionStatus(s.id)).length}/{sections.length}</span>
@@ -649,8 +649,8 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 flex flex-col">
-          <div className="p-6 border-b border-gray-200">
+        <div className="flex-1 flex flex-col min-w-0">
+          <div className="p-6 border-b border-gray-200 flex-shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 {(() => {
@@ -680,7 +680,7 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
+          <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
             <div className="flex-1 p-6 overflow-y-auto">
               {error && (
                 <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
@@ -691,7 +691,7 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
               {renderCurrentSection()}
             </div>
 
-            <div className="p-6 border-t border-gray-200 bg-gray-50">
+            <div className="p-6 border-t border-gray-200 bg-gray-50 flex-shrink-0">
               <div className="flex justify-between">
                 <div className="flex gap-2">
                   {sections.map((section, index) => {
