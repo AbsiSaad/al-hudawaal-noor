@@ -103,18 +103,31 @@ export const tapeService = {
   // Add new tape with duplicate handling
   async addTapeWithDuplicateHandling(tape: Omit<Tape, 'id' | 'created_at' | 'updated_at'>): Promise<Tape | null> {
     try {
+      // First check if a tape with this tape_number already exists
+      const { data: existingTape, error: checkError } = await supabase
+        .from('tapes')
+        .select('id')
+        .eq('tape_number', tape.tape_number)
+        .maybeSingle();
+
+      if (checkError) throw checkError;
+      
+      // If tape already exists, return null to indicate it was skipped
+      if (existingTape) {
+        return null;
+      }
+
+      // If no existing tape found, proceed with insert
       const insertData = mapTapeToInsert(tape);
       
       const { data, error } = await supabase
         .from('tapes')
         .insert(insertData)
-        .onConflict('tape_number')
-        .ignoreDuplicates()
         .select()
-        .maybeSingle();
+        .single();
 
       if (error) throw error;
-      return data ? mapRowToTape(data) : null;
+      return mapRowToTape(data);
     } catch (error) {
       handleSupabaseError(error);
       throw error;
