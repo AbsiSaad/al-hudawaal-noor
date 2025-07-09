@@ -5,7 +5,9 @@ import { useAuth } from '../contexts/AuthContext';
 export const UserMenu: React.FC = () => {
   const { user, signOut } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const menuRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -17,6 +19,16 @@ export const UserMenu: React.FC = () => {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    if (isOpen && buttonRef.current) {
+      const rect = buttonRef.current.getBoundingClientRect();
+      setDropdownPosition({
+        top: rect.bottom + window.scrollY + 8,
+        left: rect.left + window.scrollX
+      });
+    }
+  }, [isOpen]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -45,6 +57,7 @@ export const UserMenu: React.FC = () => {
   return (
     <div className="relative" ref={menuRef}>
       <button
+        ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-3 px-4 py-2 bg-white/90 backdrop-blur-sm rounded-lg hover:bg-white hover:shadow-md transition-all duration-200 border border-slate-200 hover-lift"
       >
@@ -59,7 +72,24 @@ export const UserMenu: React.FC = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute top-full left-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-50 animate-bounce-in">
+        <>
+          <div 
+            className="fixed inset-0 z-[9998]" 
+            onClick={() => setIsOpen(false)}
+          />
+          <div 
+            className="fixed w-80 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-[9999] animate-bounce-in user-menu-dropdown"
+            style={{
+              top: `${dropdownPosition.top}px`,
+              left: `${dropdownPosition.left}px`,
+              transform: 'translateX(-100%)'
+            }}
+          >
+        </>
+      )}
+
+      {isOpen && (
+        <div className="contents">
           {/* User Info Header */}
           <div className="p-4 bg-gradient-to-r from-emerald-50 to-blue-50 border-b border-slate-200">
             <div className="flex items-center gap-3">
@@ -126,6 +156,7 @@ export const UserMenu: React.FC = () => {
               <span>تسجيل الخروج</span>
             </button>
           </div>
+        </div>
         </div>
       )}
     </div>

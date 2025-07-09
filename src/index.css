@@ -782,6 +782,12 @@ input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus 
   }
 }
 
+/* User menu specific z-index fix */
+.user-menu-dropdown {
+  z-index: 9999 !important;
+  position: fixed !important;
+}
+
 /* Dark mode support */
 @media (prefers-color-scheme: dark) {
   .loading-skeleton {
