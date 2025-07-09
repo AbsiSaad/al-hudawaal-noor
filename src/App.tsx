@@ -49,7 +49,7 @@ function AppContent() {
 
   const filteredTapes = filterTapes(searchFilters);
 
-  const handleExport = (format: 'pdf' | 'excel') => {
+  const handleExport = async (format: 'pdf' | 'excel') => {
     try {
       let dataToExport: Tape[] = [];
       let exportTitle = '';
