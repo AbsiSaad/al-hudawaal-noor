@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Clock, Star, Tag, FileText, Link as LinkIcon, MapPin, Download, Calendar, Users, Zap, CheckCircle, AlertCircle } from 'lucide-react';
 import { Tape, AudioQuality, NoiseType, BroadcastEvaluation } from '../types/Tape';
+import { logTapeActivity } from '../services/activityLogService';
 
 interface TapeDetailsProps {
   tape: Tape;
@@ -8,6 +9,14 @@ interface TapeDetailsProps {
 }
 
 export const TapeDetails: React.FC<TapeDetailsProps> = ({ tape, onClose }) => {
+  // تسجيل نشاط العرض عند فتح التفاصيل
+  React.useEffect(() => {
+    logTapeActivity.view(tape.tape_number, {
+      category: tape.category,
+      duration: tape.duration
+    });
+  }, [tape.tape_number, tape.category, tape.duration]);
+
   const getQualityColor = (quality: AudioQuality) => {
     switch (quality) {
       case AudioQuality.EXCELLENT: return 'text-green-600 bg-green-50 border-green-200';
