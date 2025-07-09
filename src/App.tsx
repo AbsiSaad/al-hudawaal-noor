@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Download, BarChart3, Search, Archive, BookOpen, CheckCircle, AlertCircle, Upload, LogIn } from 'lucide-react';
+import { Plus, Download, BarChart3, Search, Archive, BookOpen, CheckCircle, AlertCircle, Upload, LogIn, Settings } from 'lucide-react';
 import { TapeForm } from './components/TapeForm';
 import { TapeCard } from './components/TapeCard';
 import { TapeDetails } from './components/TapeDetails';
@@ -8,6 +8,7 @@ import { DeleteConfirmDialog } from './components/DeleteConfirmDialog';
 import { SearchFiltersComponent } from './components/SearchFilters';
 import { Dashboard } from './components/Dashboard';
 import { ExcelImport } from './components/ExcelImport';
+import { SettingsPage } from './components/SettingsPage';
 import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { UserMenu } from './components/UserMenu';
@@ -15,7 +16,7 @@ import { useTapes } from './hooks/useTapes';
 import { Tape, SearchFilters } from './types/Tape';
 import { exportTapesPDF, exportTapesExcel, exportFilteredData, exportDashboardAnalytics } from './utils/exportUtils';
 
-type View = 'dashboard' | 'tapes' | 'search';
+type View = 'dashboard' | 'tapes' | 'search' | 'settings';
 
 function App() {
   return (
@@ -207,7 +208,8 @@ function AppContent() {
 
   const navItems = [
     { id: 'tapes', icon: Archive, label: 'الأشرطة', count: tapes.length },
-    { id: 'search', icon: Search, label: 'البحث المتقدم', count: filteredTapes.length }
+    { id: 'search', icon: Search, label: 'البحث المتقدم', count: filteredTapes.length },
+    { id: 'settings', icon: Settings, label: 'الإعدادات', count: 0 }
   ];
 
   if (loading) {
@@ -348,6 +350,28 @@ function AppContent() {
                 </span>
               </button>
               
+              {/* Settings button */}
+              <button
+                onClick={() => setCurrentView('settings')}
+                className={`sidebar-item w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-300 hover-lift ${
+                  currentView === 'settings'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 active animate-glow shadow-emerald'
+                    : 'text-slate-700 hover:bg-white/70 hover-glow glass-effect'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Settings className={`w-5 h-5 ${currentView === 'settings' ? 'animate-pulse-soft' : ''}`} />
+                  <span className="font-medium">الإعدادات</span>
+                </div>
+                <span className={`text-xs px-2 py-1 rounded-full animate-scale-in hover-scale ${
+                  currentView === 'settings' 
+                    ? 'bg-emerald-200 text-emerald-800' 
+                    : 'bg-slate-200 text-slate-700'
+                }`}>
+                  <Settings className="w-3 h-3" />
+                </span>
+              </button>
+              
               {navItems.map((item) => (
                 <button
                   key={item.id}
@@ -409,6 +433,12 @@ function AppContent() {
                     <p className="text-slate-600 animate-fade-in-up">لا توجد أشرطة تطابق معايير البحث</p>
                   </div>
                 )}
+              </div>
+            )}
+            
+            {currentView === 'settings' && (
+              <div className="animate-fade-in-up">
+                <SettingsPage />
               </div>
             )}
             
