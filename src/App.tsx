@@ -284,7 +284,7 @@ function App() {
                   onClearFilters={() => setSearchFilters({})}
                 />
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 stagger-animation">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 stagger-animation">
                   {filteredTapes.map((tape) => (
                     <div key={tape.id} className="card-interactive">
                       <TapeCard
@@ -313,7 +313,7 @@ function App() {
                   <p className="text-gray-600 animate-scale-in">{tapes.length} شريط</p>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 stagger-animation">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 stagger-animation">
                   {tapes.map((tape) => (
                     <div key={tape.id} className="card-interactive">
                       <TapeCard
