@@ -1,6 +1,8 @@
 import React from 'react';
 import { Clock, Download, MapPin, Star, Tag, FileText, Link as LinkIcon, Edit, Trash2, Users, Zap, CheckCircle, AlertCircle, Calendar, Play, Eye, Award, Target } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { Tape, AudioQuality, BroadcastEvaluation, NoiseType } from '../types/Tape';
+import { useFavorites } from '../hooks/useFavorites';
 
 interface TapeCardProps {
   tape: Tape;
@@ -10,6 +12,31 @@ interface TapeCardProps {
 }
 
 export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit, onDelete }) => {
+  const { favorites, addToFavorites, removeFromFavorites } = useFavorites();
+  const [isFavorited, setIsFavorited] = React.useState(false);
+  const [favoriteLoading, setFavoriteLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsFavorited(favorites.some(f => f.tape_id === tape.id));
+  }, [favorites, tape.id]);
+
+  const handleToggleFavorite = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setFavoriteLoading(true);
+    
+    try {
+      if (isFavorited) {
+        await removeFromFavorites(tape.id);
+      } else {
+        await addToFavorites({ tape_id: tape.id });
+      }
+    } catch (error) {
+      console.error('Error toggling favorite:', error);
+    } finally {
+      setFavoriteLoading(false);
+    }
+  };
+
   const getQualityColor = (quality: AudioQuality) => {
     switch (quality) {
       case AudioQuality.EXCELLENT: return 'text-emerald-700 bg-emerald-50 border-emerald-200';
@@ -256,6 +283,20 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
           </button>
           
           <div className="flex items-center gap-1">
+            {/* Favorite button */}
+            <button
+              onClick={handleToggleFavorite}
+              disabled={favoriteLoading}
+              className={`p-1.5 rounded transition-all duration-200 hover-lift ${
+                isFavorited 
+                  ? 'text-red-600 hover:text-red-700 hover:bg-red-50' 
+                  : 'text-slate-600 hover:text-red-600 hover:bg-red-50'
+              } ${favoriteLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+              title={isFavorited ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
+            >
+              <Heart className={`w-3 h-3 ${isFavorited ? 'fill-current' : ''} ${favoriteLoading ? 'animate-pulse' : ''}`} />
+            </button>
+            
             {/* Links */}
             {tape.source_link && (
               <a

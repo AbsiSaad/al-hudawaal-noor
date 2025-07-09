@@ -36,6 +36,90 @@ export interface Database {
           created_at?: string;
         };
       };
+      favorites: {
+        Row: {
+          id: string;
+          user_id: string;
+          tape_id: string;
+          notes: string;
+          tags: string[];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          tape_id: string;
+          notes?: string;
+          tags?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          tape_id?: string;
+          notes?: string;
+          tags?: string[];
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      favorite_collections: {
+        Row: {
+          id: string;
+          user_id: string;
+          name: string;
+          description: string;
+          color: string;
+          is_public: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string;
+          name: string;
+          description?: string;
+          color?: string;
+          is_public?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          name?: string;
+          description?: string;
+          color?: string;
+          is_public?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      favorite_collection_items: {
+        Row: {
+          id: string;
+          collection_id: string;
+          favorite_id: string;
+          order_index: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          collection_id: string;
+          favorite_id: string;
+          order_index?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          collection_id?: string;
+          favorite_id?: string;
+          order_index?: number;
+          created_at?: string;
+        };
+      };
       tapes: {
         Row: {
           id: string;

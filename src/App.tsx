@@ -10,6 +10,7 @@ import { Dashboard } from './components/Dashboard';
 import { ExcelImport } from './components/ExcelImport';
 import { SettingsPage } from './components/SettingsPage';
 import { ActivityLogPage } from './components/ActivityLog';
+import { FavoritesPage } from './components/FavoritesPage';
 import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { UserMenu } from './components/UserMenu';
@@ -18,7 +19,7 @@ import { Tape, SearchFilters } from './types/Tape';
 import { exportTapesPDF, exportTapesExcel, exportFilteredData, exportDashboardAnalytics } from './utils/exportUtils';
 import { logSystemActivity } from './services/activityLogService';
 
-type View = 'dashboard' | 'tapes' | 'search' | 'settings' | 'activity';
+type View = 'dashboard' | 'tapes' | 'search' | 'settings' | 'activity' | 'favorites';
 
 function App() {
   return (
@@ -477,6 +478,12 @@ function AppContent() {
             {currentView === 'activity' && (
               <div className="animate-fade-in-up">
                 <ActivityLogPage onBack={() => setCurrentView('dashboard')} />
+              </div>
+            )}
+            
+            {currentView === 'favorites' && (
+              <div className="animate-fade-in-up">
+                <FavoritesPage onBack={() => setCurrentView('dashboard')} />
               </div>
             )}
             

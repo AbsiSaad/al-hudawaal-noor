@@ -109,7 +109,10 @@ export const UserMenu: React.FC<UserMenuProps> = ({ onNavigate }) => {
 
   const handleBookmarksClick = () => {
     setIsOpen(false);
-    showNotification('سيتم إضافة نظام المفضلة قريباً', 'info');
+    if (onNavigate) {
+      onNavigate('favorites');
+    }
+    showNotification('تم الانتقال إلى المفضلة', 'success');
   };
 
   const handleHistoryClick = () => {
