@@ -35,22 +35,22 @@ export const UserMenu: React.FC = () => {
       const rect = buttonRef.current.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
       const viewportWidth = window.innerWidth;
-      const dropdownHeight = 500; // Approximate dropdown height
+      const dropdownHeight = 600; // Approximate dropdown height
       const dropdownWidth = 360; // Dropdown width
       
       // Check if dropdown should appear above the button
-      const shouldShowAbove = rect.bottom + dropdownHeight > viewportHeight;
+      const shouldShowAbove = rect.bottom + dropdownHeight > viewportHeight - 20;
       
       // Check if dropdown should appear to the left
-      const shouldShowLeft = rect.right - dropdownWidth < 0;
+      const shouldShowLeft = rect.right - dropdownWidth < 20;
       
       setDropdownPosition({
         top: shouldShowAbove 
-          ? rect.top + window.scrollY - dropdownHeight - 12
-          : rect.bottom + window.scrollY + 12,
+          ? rect.top + window.scrollY - dropdownHeight - 8
+          : rect.bottom + window.scrollY + 8,
         left: shouldShowLeft 
-          ? rect.left + window.scrollX
-          : rect.right + window.scrollX - dropdownWidth
+          ? rect.left + window.scrollX + 8
+          : rect.right + window.scrollX - dropdownWidth - 8
       });
     }
   }, [isOpen]);
@@ -189,18 +189,18 @@ export const UserMenu: React.FC = () => {
         <>
           {/* Enhanced Backdrop */}
           <div 
-            className="fixed inset-0 bg-black/20 backdrop-blur-sm user-menu-backdrop" 
+            className="fixed inset-0 user-menu-backdrop" 
             onClick={() => setIsOpen(false)}
-            style={{ zIndex: 999998 }}
+            style={{ zIndex: 9999998 }}
           />
           
           {/* Enhanced Dropdown Menu */}
           <div 
-            className="fixed w-[360px] glass-effect rounded-2xl shadow-2xl border border-slate-200/50 overflow-hidden animate-bounce-in user-menu-dropdown backdrop-blur-xl"
+            className="fixed w-[360px] user-menu-dropdown animate-bounce-in"
             style={{
               top: `${dropdownPosition.top}px`,
               left: `${dropdownPosition.left}px`,
-              zIndex: 999999
+              zIndex: 9999999
             }}
           >
             {/* Enhanced User Info Header */}

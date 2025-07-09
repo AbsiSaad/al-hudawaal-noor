@@ -267,7 +267,7 @@ function AppContent() {
       )}
 
       {/* Header */}
-      <header className="glass-effect shadow-sm border-b border-slate-200/50 animate-slide-in-left">
+      <header className="glass-effect shadow-sm border-b border-slate-200/50 animate-slide-in-left relative" style={{ zIndex: 10 }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3 animate-fade-in-up">
@@ -282,7 +282,9 @@ function AppContent() {
             
             <div className="flex items-center gap-4 animate-slide-in-right">
               {/* User Menu */}
-              <UserMenu />
+              <div className="user-menu-button">
+                <UserMenu />
+              </div>
               
               <div className="flex items-center gap-2">
                 <button
