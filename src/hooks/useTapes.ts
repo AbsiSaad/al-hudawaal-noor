@@ -36,6 +36,19 @@ export const useTapes = () => {
     }
   };
 
+  const addTapeWithDuplicateHandling = async (newTape: Omit<Tape, 'id' | 'created_at' | 'updated_at'>) => {
+    try {
+      const tape = await tapeService.addTapeWithDuplicateHandling(newTape);
+      if (tape) {
+        setTapes(prev => [tape, ...prev]);
+      }
+      return tape;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'حدث خطأ في إضافة الشريط');
+      throw err;
+    }
+  };
+
   const updateTape = async (id: string, updates: Partial<Tape>) => {
     try {
       const updatedTape = await tapeService.updateTape(id, updates);
@@ -122,6 +135,7 @@ export const useTapes = () => {
     loading,
     error,
     addTape,
+    addTapeWithDuplicateHandling,
     updateTape,
     deleteTape,
     searchTapes,

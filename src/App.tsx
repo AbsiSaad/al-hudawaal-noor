@@ -15,7 +15,7 @@ import { exportTapesPDF, exportTapesExcel, exportFilteredData, exportDashboardAn
 type View = 'dashboard' | 'tapes' | 'search';
 
 function App() {
-  const { tapes, loading, error, addTape, updateTape, deleteTape, filterTapes } = useTapes();
+  const { tapes, loading, error, addTape, addTapeWithDuplicateHandling, updateTape, deleteTape, filterTapes } = useTapes();
   const [currentView, setCurrentView] = useState<View>('dashboard');
   const [showTapeForm, setShowTapeForm] = useState(false);
   const [showExcelImport, setShowExcelImport] = useState(false);
@@ -93,13 +93,18 @@ function App() {
   const handleExcelImport = async (importedTapes: Omit<Tape, 'id' | 'created_at' | 'updated_at'>[]) => {
     try {
       let successCount = 0;
+      let skippedCount = 0;
       let errorCount = 0;
       const errors: string[] = [];
 
       for (const tape of importedTapes) {
         try {
-          await addTape(tape);
-          successCount++;
+          const result = await addTapeWithDuplicateHandling(tape);
+          if (result) {
+            successCount++;
+          } else {
+            skippedCount++;
+          }
         } catch (err) {
           errorCount++;
           errors.push(`خطأ في استيراد الشريط ${tape.tape_number}: ${err instanceof Error ? err.message : 'خطأ غير معروف'}`);
@@ -108,14 +113,25 @@ function App() {
 
       setShowExcelImport(false);
       
+      let message = '';
       if (successCount > 0) {
+        message += `تم استيراد ${successCount} شريط بنجاح`;
+      }
+      if (skippedCount > 0) {
+        message += `${message ? '، ' : ''}تم تخطي ${skippedCount} شريط (موجود مسبقاً)`;
+      }
+      if (errorCount > 0) {
+        message += `${message ? '، ' : ''}${errorCount} أخطاء`;
+      }
+      
+      if (successCount > 0 || skippedCount > 0) {
         setNotification({ 
-          message: `تم استيراد ${successCount} شريط بنجاح${errorCount > 0 ? ` مع ${errorCount} أخطاء` : ''}`, 
-          type: successCount === importedTapes.length ? 'success' : 'error'
+          message: message || 'لم يتم استيراد أي شريط', 
+          type: errorCount === 0 ? 'success' : 'error'
         });
       } else {
         setNotification({ 
-          message: `فشل في استيراد جميع الأشرطة. ${errors.slice(0, 3).join(', ')}`, 
+          message: `فشل في استيراد جميع الأشرطة${errors.length > 0 ? '. ' + errors.slice(0, 3).join(', ') : ''}`, 
           type: 'error' 
         });
       }

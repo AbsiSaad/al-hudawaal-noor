@@ -100,6 +100,27 @@ export const tapeService = {
     }
   },
 
+  // Add new tape with duplicate handling
+  async addTapeWithDuplicateHandling(tape: Omit<Tape, 'id' | 'created_at' | 'updated_at'>): Promise<Tape | null> {
+    try {
+      const insertData = mapTapeToInsert(tape);
+      
+      const { data, error } = await supabase
+        .from('tapes')
+        .insert(insertData)
+        .onConflict('tape_number')
+        .ignoreDuplicates()
+        .select()
+        .maybeSingle();
+
+      if (error) throw error;
+      return data ? mapRowToTape(data) : null;
+    } catch (error) {
+      handleSupabaseError(error);
+      throw error;
+    }
+  },
+
   // Update tape
   async updateTape(id: string, updates: Partial<Tape>): Promise<Tape> {
     try {
