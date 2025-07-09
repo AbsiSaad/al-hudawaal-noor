@@ -1016,3 +1016,171 @@ header {
     animation: none !important;
   }
 }
+
+/* Custom slider styles */
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background: #f97316;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.slider::-webkit-slider-thumb:hover {
+  background: #ea580c;
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+}
+
+.slider::-moz-range-thumb {
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  background: #f97316;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.slider::-moz-range-thumb:hover {
+  background: #ea580c;
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+}
+
+/* Enhanced color scheme utilities */
+.bg-rose-gradient {
+  background: linear-gradient(135deg, #f43f5e, #e11d48, #be123c);
+}
+
+.bg-teal-gradient {
+  background: linear-gradient(135deg, #14b8a6, #0d9488, #0f766e);
+}
+
+.bg-indigo-gradient {
+  background: linear-gradient(135deg, #6366f1, #4f46e5, #4338ca);
+}
+
+.bg-amber-gradient {
+  background: linear-gradient(135deg, #f59e0b, #d97706, #b45309);
+}
+
+/* Enhanced shadow utilities for new colors */
+.shadow-rose {
+  box-shadow: 0 10px 25px -3px rgba(244, 63, 94, 0.3), 0 4px 6px -2px rgba(244, 63, 94, 0.1);
+}
+
+.shadow-teal {
+  box-shadow: 0 10px 25px -3px rgba(20, 184, 166, 0.3), 0 4px 6px -2px rgba(20, 184, 166, 0.1);
+}
+
+.shadow-indigo {
+  box-shadow: 0 10px 25px -3px rgba(99, 102, 241, 0.3), 0 4px 6px -2px rgba(99, 102, 241, 0.1);
+}
+
+.shadow-amber {
+  box-shadow: 0 10px 25px -3px rgba(245, 158, 11, 0.3), 0 4px 6px -2px rgba(245, 158, 11, 0.1);
+}
+
+/* Font family utilities */
+.font-cairo {
+  font-family: 'Cairo', sans-serif;
+}
+
+.font-amiri {
+  font-family: 'Amiri', serif;
+}
+
+.font-noto {
+  font-family: 'Noto Sans Arabic', sans-serif;
+}
+
+.font-tajawal {
+  font-family: 'Tajawal', sans-serif;
+}
+
+/* High contrast mode */
+.high-contrast {
+  filter: contrast(150%) brightness(110%);
+}
+
+.high-contrast .text-slate-600 {
+  color: #1e293b !important;
+}
+
+.high-contrast .text-slate-500 {
+  color: #334155 !important;
+}
+
+/* Focus indicators */
+.focus-indicators *:focus {
+  outline: 3px solid #3b82f6 !important;
+  outline-offset: 2px !important;
+}
+
+/* Reduced motion */
+.reduced-motion * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Screen reader support */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Compact mode adjustments */
+.compact-mode .p-6 {
+  padding: 1rem !important;
+}
+
+.compact-mode .p-4 {
+  padding: 0.75rem !important;
+}
+
+.compact-mode .gap-6 {
+  gap: 1rem !important;
+}
+
+.compact-mode .gap-4 {
+  gap: 0.75rem !important;
+}
+
+/* Card spacing variations */
+.card-spacing-comfortable .space-y-6 > * + * {
+  margin-top: 1.5rem;
+}
+
+.card-spacing-compact .space-y-6 > * + * {
+  margin-top: 1rem;
+}
+
+/* Animation speed variations */
+.animation-speed-slow * {
+  animation-duration: calc(var(--animation-duration, 1s) * 1.5) !important;
+  transition-duration: calc(var(--transition-duration, 0.3s) * 1.5) !important;
+}
+
+.animation-speed-fast * {
+  animation-duration: calc(var(--animation-duration, 1s) * 0.7) !important;
+  transition-duration: calc(var(--transition-duration, 0.3s) * 0.7) !important;
+}
+
+/* Hover effects toggle */
+.no-hover-effects *:hover {
+  transform: none !important;
+  box-shadow: inherit !important;
+}

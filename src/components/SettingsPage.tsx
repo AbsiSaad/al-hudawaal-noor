@@ -47,10 +47,20 @@ export const SettingsPage: React.FC = () => {
     appearance: {
       theme: 'light' as 'light' | 'dark' | 'system',
       fontSize: 'medium' as 'small' | 'medium' | 'large',
+      fontFamily: 'cairo' as 'cairo' | 'amiri' | 'noto' | 'tajawal',
       compactMode: false,
+      sidebarCollapsed: false,
+      showBreadcrumbs: true,
+      cardSpacing: 'comfortable' as 'comfortable' | 'compact',
       animationsEnabled: true,
-      rightToLeft: true,
-      colorScheme: 'emerald' as 'emerald' | 'blue' | 'purple' | 'orange'
+      reducedMotion: false,
+      hoverEffects: true,
+      animationSpeed: 1,
+      textDirection: 'rtl' as 'rtl' | 'ltr',
+      colorScheme: 'emerald' as 'emerald' | 'blue' | 'purple' | 'orange' | 'rose' | 'teal' | 'indigo' | 'amber',
+      highContrast: false,
+      focusIndicators: true,
+      screenReaderSupport: false
     },
     data: {
       autoBackup: true,
