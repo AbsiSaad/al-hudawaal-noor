@@ -17,9 +17,16 @@ export const favoritesService = {
   // إضافة شريط للمفضلة
   async addToFavorites(data: CreateFavoriteData): Promise<Favorite> {
     try {
+      // الحصول على المستخدم الحالي
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) {
+        throw new Error('User not authenticated');
+      }
+
       const { data: favorite, error } = await supabase
         .from('favorites')
         .insert({
+          user_id: user.id,
           tape_id: data.tape_id,
           notes: data.notes || '',
           tags: data.tags || []
