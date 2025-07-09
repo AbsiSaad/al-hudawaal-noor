@@ -267,57 +267,60 @@ function AppContent() {
       )}
 
       {/* Header */}
-      <header className="glass-effect shadow-lg border-b border-slate-200/50 animate-slide-in-left sticky top-0 backdrop-blur-xl bg-white/95" style={{ zIndex: 100 }}>
+      <header className="navbar-glass navbar-sticky shadow-xl border-b border-slate-200/60 animate-slide-in-left" style={{ zIndex: 1000 }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-14">
             <div className="flex items-center gap-3 animate-fade-in-up">
-              <div className="p-2 bg-emerald-100 rounded-lg hover-rotate animate-glow">
-                <BookOpen className="w-6 h-6 text-emerald-600 animate-pulse-soft" />
+              <div className="p-1.5 bg-emerald-100 rounded-lg hover-rotate animate-glow">
+                <BookOpen className="w-5 h-5 text-emerald-600 animate-pulse-soft" />
               </div>
               <div>
-                <h1 className="text-xl font-bold gradient-text">أرشيف الهدى والنور</h1>
-                <p className="text-sm text-slate-600 animate-fade-in">للشيخ محمد ناصر الدين الألباني</p>
+                <h1 className="text-lg font-bold gradient-text">أرشيف الهدى والنور</h1>
+                <p className="text-xs text-slate-600 animate-fade-in">للشيخ محمد ناصر الدين الألباني</p>
               </div>
             </div>
             
             <div className="flex items-center gap-4 animate-slide-in-right">
               {/* Export buttons - hidden on mobile */}
-              <div className="hidden md:flex items-center gap-2">
+              <div className="hidden lg:flex items-center gap-2">
                 <button
                   onClick={() => handleExport('pdf')}
-                  className="px-4 py-2 text-sm text-slate-700 bg-white/90 backdrop-blur-sm rounded-lg hover:bg-red-50 hover:text-red-600 transition-all duration-200 flex items-center gap-2 border border-slate-200 shadow-sm hover-lift"
+                  className="px-3 py-1.5 text-xs text-slate-700 bg-white/90 backdrop-blur-sm rounded-lg hover:bg-red-50 hover:text-red-600 transition-all duration-200 flex items-center gap-1.5 border border-slate-200 shadow-sm hover-lift"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-3.5 h-3.5" />
                   تصدير PDF
                 </button>
                 <button
                   onClick={() => handleExport('excel')}
-                  className="px-4 py-2 text-sm text-slate-700 bg-white/90 backdrop-blur-sm rounded-lg hover:bg-emerald-50 hover:text-emerald-600 transition-all duration-200 flex items-center gap-2 border border-slate-200 shadow-sm hover-lift"
+                  className="px-3 py-1.5 text-xs text-slate-700 bg-white/90 backdrop-blur-sm rounded-lg hover:bg-emerald-50 hover:text-emerald-600 transition-all duration-200 flex items-center gap-1.5 border border-slate-200 shadow-sm hover-lift"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-3.5 h-3.5" />
                   تصدير Excel
                 </button>
               </div>
               
               {/* Add tape button - responsive */}
-              <button
-                onClick={() => setShowExcelImport(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 flex items-center gap-2 shadow-md hover-lift"
-              >
-                <Upload className="w-4 h-4" />
-                استيراد Excel
-              </button>
+              <div className="hidden sm:block">
+                <button
+                  onClick={() => setShowExcelImport(true)}
+                  className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 flex items-center gap-1.5 shadow-md hover-lift text-xs"
+                >
+                  <Upload className="w-3.5 h-3.5" />
+                  استيراد Excel
+                </button>
+              </div>
               
               <button
                 onClick={() => setShowTapeForm(true)}
-                className="px-4 py-2 bg-emerald-gradient text-white rounded-lg hover:shadow-emerald transition-all duration-200 flex items-center gap-2 shadow-md hover-lift"
+                className="px-3 py-1.5 bg-emerald-gradient text-white rounded-lg hover:shadow-emerald transition-all duration-200 flex items-center gap-1.5 shadow-md hover-lift text-xs"
               >
-                <Plus className="w-4 h-4" />
-                إضافة شريط
+                <Plus className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">إضافة شريط</span>
+                <span className="sm:hidden">إضافة</span>
               </button>
               
               {/* User Menu */}
-              <div className="user-menu-button">
+              <div className="user-menu-button" style={{ zIndex: 1001 }}>
                 <UserMenu />
               </div>
             </div>

@@ -401,7 +401,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Main Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation" style={{ zIndex: 1 }}>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation dashboard-cards">
         <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
           <div className="flex items-center justify-between animate-fade-in">
             <div>
@@ -455,7 +455,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Processing Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation" style={{ zIndex: 1 }}>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation dashboard-cards">
         <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
           <div className="flex items-center justify-between animate-fade-in">
             <div>
@@ -518,7 +518,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-animation animate-fade-in-up" style={{ zIndex: 1 }}>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-animation animate-fade-in-up dashboard-cards">
         {/* Category Distribution */}
         <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive dashboard-card">
           <h3 className="text-lg font-semibold gradient-text mb-4 flex items-center gap-2 animate-slide-in-right">

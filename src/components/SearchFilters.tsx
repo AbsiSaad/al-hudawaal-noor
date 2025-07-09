@@ -33,7 +33,7 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
   );
 
   return (
-    <div className="glass-effect rounded-xl shadow-md border border-slate-200/50 overflow-hidden hover-lift card-interactive animate-fade-in-up">
+    <div className="glass-effect rounded-xl shadow-md border border-slate-200/50 overflow-hidden hover-lift card-interactive animate-fade-in-up search-filters-card">
       <div className="p-6 hover-slide">
         <div className="flex items-center justify-between mb-4 animate-slide-in-right">
           <h3 className="text-lg font-semibold gradient-text flex items-center gap-2">
