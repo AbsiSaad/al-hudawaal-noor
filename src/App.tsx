@@ -281,6 +281,9 @@ function AppContent() {
             </div>
             
             <div className="flex items-center gap-4 animate-slide-in-right">
+              {/* User Menu */}
+              <UserMenu />
+              
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleExport('pdf')}

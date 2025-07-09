@@ -784,33 +784,91 @@ input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus 
 
 /* User menu specific z-index fix */
 .user-menu-dropdown {
-  z-index: 999999 !important;
+  z-index: 9999999 !important;
   position: fixed !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.25),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
 }
 
 /* Enhanced backdrop blur for user menu */
 .user-menu-backdrop {
-  z-index: 999998 !important;
+  z-index: 9999998 !important;
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
+  background: rgba(0, 0, 0, 0.1) !important;
 }
 
-/* Ensure dashboard cards don't interfere */
-.dashboard-card {
+/* Enhanced glass morphism for user menu */
+.user-menu-dropdown .glass-effect {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(25px) !important;
+  -webkit-backdrop-filter: blur(25px) !important;
+}
+
+/* User menu button enhancements */
+.user-menu-button {
   position: relative;
-  z-index: 1;
+  overflow: hidden;
 }
 
-/* Override any conflicting z-index values */
-.card-interactive {
+.user-menu-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s;
+}
+
+.user-menu-button:hover::before {
+  left: 100%;
+}
+
+/* Enhanced scrollbar for user menu */
+.user-menu-dropdown ::-webkit-scrollbar {
+  width: 6px;
+}
+
+.user-menu-dropdown ::-webkit-scrollbar-track {
+  background: rgba(241, 245, 249, 0.5);
+  border-radius: 3px;
+}
+
+.user-menu-dropdown ::-webkit-scrollbar-thumb {
+  background: linear-gradient(to bottom, #cbd5e1, #94a3b8);
+  border-radius: 3px;
+  transition: background 0.3s ease;
+}
+
+.user-menu-dropdown ::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(to bottom, #94a3b8, #64748b);
+}
+
+/* Ensure all other elements have lower z-index */
+.modal-backdrop {
+  z-index: 9999 !important;
+}
+
+.modal-content {
+  z-index: 10000 !important;
+}
+
+/* Dashboard cards and other elements */
+.dashboard-card,
+.card-interactive,
+.glass-effect:not(.user-menu-dropdown) {
   z-index: auto !important;
 }
 
-.glass-effect {
-  z-index: auto !important;
+/* Notification positioning */
+.notification-enter {
+  z-index: 999999 !important;
 }
 
 /* Dark mode support */
