@@ -1,6 +1,7 @@
 import React from 'react';
 import { Clock, Download, MapPin, Star, Tag, FileText, Link as LinkIcon, Edit, Trash2, Users, Zap, CheckCircle, AlertCircle, Calendar, Play, Eye, Award, Target } from 'lucide-react';
 import { Tape, AudioQuality, BroadcastEvaluation, NoiseType } from '../types/Tape';
+import { logTapeActivity } from '../services/activityLogService';
 
 interface TapeCardProps {
   tape: Tape;
@@ -74,6 +75,11 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
     return { progress, steps, percentage: (progress / steps) * 100 };
   };
 
+    // تسجيل نشاط العرض
+    logTapeActivity.view(tape.tape_number, {
+      category: tape.category,
+      duration: tape.duration
+    });
   const processingStatus = getProcessingProgress();
 
   return (
@@ -248,7 +254,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
       <div className="px-4 py-3 bg-slate-50/30 border-t border-slate-100/50">
         <div className="flex items-center justify-between">
           <button
-            onClick={() => onViewDetails(tape)}
+            onClick={handleViewDetails}
             className="flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-medium text-xs transition-all duration-200 hover:bg-emerald-50 px-2 py-1 rounded hover-lift"
           >
             <Eye className="w-3 h-3" />

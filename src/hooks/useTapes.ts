@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Tape, SearchFilters } from '../types/Tape';
 import { tapeService } from '../services/tapeService';
+import { logTapeActivity } from '../services/activityLogService';
 
 export const useTapes = () => {
   const [tapes, setTapes] = useState<Tape[]>([]);
@@ -29,6 +30,13 @@ export const useTapes = () => {
     try {
       const tape = await tapeService.addTape(newTape);
       setTapes(prev => [tape, ...prev]);
+      
+      // تسجيل النشاط
+      await logTapeActivity.create(tape.tape_number, {
+        category: tape.category,
+        duration: tape.duration
+      });
+      
       return tape;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'حدث خطأ في إضافة الشريط');
@@ -41,6 +49,12 @@ export const useTapes = () => {
       const tape = await tapeService.addTapeWithDuplicateHandling(newTape);
       if (tape) {
         setTapes(prev => [tape, ...prev]);
+        
+        // تسجيل النشاط
+        await logTapeActivity.create(tape.tape_number, {
+          category: tape.category,
+          duration: tape.duration
+        });
       }
       return tape;
     } catch (err) {
@@ -51,8 +65,29 @@ export const useTapes = () => {
 
   const updateTape = async (id: string, updates: Partial<Tape>) => {
     try {
+      const originalTape = tapes.find(t => t.id === id);
       const updatedTape = await tapeService.updateTape(id, updates);
       setTapes(prev => prev.map(tape => tape.id === id ? updatedTape : tape));
+      
+      // تسجيل النشاط
+      if (originalTape) {
+        const changes = Object.keys(updates).filter(key => 
+          key !== 'updated_at' && updates[key as keyof Tape] !== originalTape[key as keyof Tape]
+        );
+        
+        await logTapeActivity.update(updatedTape.tape_number, changes, {
+          changes: changes,
+          old_values: changes.reduce((acc, key) => {
+            acc[key] = originalTape[key as keyof Tape];
+            return acc;
+          }, {} as any),
+          new_values: changes.reduce((acc, key) => {
+            acc[key] = updates[key as keyof Tape];
+            return acc;
+          }, {} as any)
+        });
+      }
+      
       return updatedTape;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'حدث خطأ في تحديث الشريط';
@@ -70,8 +105,17 @@ export const useTapes = () => {
 
   const deleteTape = async (id: string) => {
     try {
+      const tapeToDelete = tapes.find(t => t.id === id);
       await tapeService.deleteTape(id);
       setTapes(prev => prev.filter(tape => tape.id !== id));
+      
+      // تسجيل النشاط
+      if (tapeToDelete) {
+        await logTapeActivity.delete(tapeToDelete.tape_number, {
+          category: tapeToDelete.category,
+          duration: tapeToDelete.duration
+        });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'حدث خطأ في حذف الشريط');
       throw err;
@@ -81,7 +125,17 @@ export const useTapes = () => {
   const searchTapes = async (filters: SearchFilters): Promise<Tape[]> => {
     try {
       setError(null);
-      return await tapeService.searchTapes(filters);
+      const results = await tapeService.searchTapes(filters);
+      
+      // تسجيل نشاط البحث
+      const { logSystemActivity } = await import('../services/activityLogService');
+      await logSystemActivity.search(
+        filters.search_text || '',
+        filters,
+        results.length
+      );
+      
+      return results;
     } catch (err) {
       setError(err instanceof Error ? err.message : 'حدث خطأ في البحث');
       return [];

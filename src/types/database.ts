@@ -1,6 +1,41 @@
 export interface Database {
   public: {
     Tables: {
+      activity_log: {
+        Row: {
+          id: string;
+          user_id: string;
+          action_type: string;
+          resource_type: string;
+          resource_id: string | null;
+          details: Record<string, any>;
+          ip_address: string | null;
+          user_agent: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          action_type: string;
+          resource_type: string;
+          resource_id?: string | null;
+          details?: Record<string, any>;
+          ip_address?: string | null;
+          user_agent?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          action_type?: string;
+          resource_type?: string;
+          resource_id?: string | null;
+          details?: Record<string, any>;
+          ip_address?: string | null;
+          user_agent?: string | null;
+          created_at?: string;
+        };
+      };
       tapes: {
         Row: {
           id: string;

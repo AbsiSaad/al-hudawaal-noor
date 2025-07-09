@@ -9,14 +9,16 @@ import { SearchFiltersComponent } from './components/SearchFilters';
 import { Dashboard } from './components/Dashboard';
 import { ExcelImport } from './components/ExcelImport';
 import { SettingsPage } from './components/SettingsPage';
+import { ActivityLogPage } from './components/ActivityLog';
 import { AuthProvider } from './contexts/AuthContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { UserMenu } from './components/UserMenu';
 import { useTapes } from './hooks/useTapes';
 import { Tape, SearchFilters } from './types/Tape';
 import { exportTapesPDF, exportTapesExcel, exportFilteredData, exportDashboardAnalytics } from './utils/exportUtils';
+import { logSystemActivity } from './services/activityLogService';
 
-type View = 'dashboard' | 'tapes' | 'search' | 'settings';
+type View = 'dashboard' | 'tapes' | 'search' | 'settings' | 'activity';
 
 function App() {
   return (
@@ -88,6 +90,9 @@ function AppContent() {
           break;
       }
       
+      // تسجيل نشاط التصدير
+      await logSystemActivity.export(format, dataToExport.length, currentView === 'search' ? searchFilters : undefined);
+      
       setNotification({ 
         message: `تم تصدير البيانات بصيغة ${format === 'pdf' ? 'PDF' : 'Excel'} بنجاح`, 
         type: 'success' 
@@ -126,6 +131,16 @@ function AppContent() {
       }
 
       setShowExcelImport(false);
+      
+      // تسجيل نشاط الاستيراد
+      if (successCount > 0) {
+        await logSystemActivity.import(successCount, 'Excel', {
+          total_processed: importedTapes.length,
+          successful: successCount,
+          skipped: skippedCount,
+          errors: errorCount
+        });
+      }
       
       let message = '';
       if (successCount > 0) {
@@ -445,6 +460,12 @@ function AppContent() {
             {currentView === 'settings' && (
               <div className="animate-fade-in-up">
                 <SettingsPage />
+              </div>
+            )}
+            
+            {currentView === 'activity' && (
+              <div className="animate-fade-in-up">
+                <ActivityLogPage onBack={() => setCurrentView('dashboard')} />
               </div>
             )}
             

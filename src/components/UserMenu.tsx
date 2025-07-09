@@ -114,7 +114,10 @@ export const UserMenu: React.FC<UserMenuProps> = ({ onNavigate }) => {
 
   const handleHistoryClick = () => {
     setIsOpen(false);
-    showNotification('سيتم إضافة سجل النشاط قريباً', 'info');
+    if (onNavigate) {
+      onNavigate('activity');
+    }
+    showNotification('تم الانتقال إلى سجل النشاط', 'success');
   };
 
   const handleSecurityClick = () => {

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { User, Session, AuthError } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
+import { logSystemActivity } from '../services/activityLogService';
 
 interface AuthContextType {
   user: User | null;
@@ -59,6 +60,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       email,
       password,
     });
+    
+    if (!error) {
+      // تسجيل نشاط تسجيل الدخول
+      await logSystemActivity.login();
+    }
+    
     return { error };
   };
 
@@ -76,6 +83,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const signOut = async () => {
+    // تسجيل نشاط تسجيل الخروج قبل الخروج
+    await logSystemActivity.logout();
     await supabase.auth.signOut();
   };
 
