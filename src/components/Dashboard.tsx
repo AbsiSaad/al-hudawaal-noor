@@ -1,318 +1,902 @@
-import React from 'react';
-import { BarChart3, TrendingUp, Clock, Users, Volume2, FileText, Star, AlertTriangle } from 'lucide-react';
-import { useTapes } from '../hooks/useTapes';
+import React, { useState, useEffect } from 'react';
+import { BarChart3, Clock, Star, Tag, TrendingUp, Users, Zap, CheckCircle, AlertCircle, Calendar, FileText, MapPin, Download, Activity, PieChart, Target, Award, FileDown } from 'lucide-react';
+import { Tape, Category, AudioQuality, NoiseType, BroadcastEvaluation } from '../types/Tape';
+import { exportDashboardAnalytics } from '../utils/exportUtils';
+
+interface DashboardProps {
+  tapes: Tape[];
+}
 
 interface AnalyticsData {
   totalTapes: number;
+  totalDuration: string;
   averageDuration: string;
-  categoryStats: { category: string; count: number; percentage: number }[];
-  qualityStats: { quality: string; count: number; percentage: number }[];
-  noiseStats: { type: string; count: number; percentage: number }[];
-  ratingStats: { rating: number; count: number; percentage: number }[];
-  recentActivity: number;
+  categoryStats: Array<{ category: string; count: number; percentage: string; duration: string }>;
+  qualityStats: Array<{ quality: string; count: number; percentage: string }>;
+  topQuestionTypes: Array<{ type: string; count: number }>;
+  assigneeStats: {
+    study: Array<{ assignee: string; count: number; avgRating: number }>;
+    editing: Array<{ assignee: string; count: number; avgRating: number }>;
+  };
+  broadcastStats: Array<{ evaluation: string; count: number; percentage: string }>;
+  noiseStats: Array<{ type: string; count: number; percentage: string }>;
+  ratingDistribution: Array<{ rating: number; count: number; percentage: string }>;
+  monthlyStats: Array<{ month: string; count: number }>;
+  processingStats: {
+    withStudyDuration: number;
+    withEditingDuration: number;
+    withMarkers: number;
+    withContentMarkers: number;
+    withBroadcastEval: number;
+  };
+  topSubjects: Array<{ subject: string; count: number }>;
+  materialClassificationStats: Array<{ classification: string; count: number }>;
 }
 
-export const Dashboard: React.FC = () => {
-  const { tapes, loading } = useTapes();
+export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedTimeRange, setSelectedTimeRange] = useState<'all' | '30d' | '90d' | '1y'>('all');
+  const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
-  const calculateAnalytics = (): AnalyticsData => {
-    if (!tapes.length) {
-      return {
-        totalTapes: 0,
-        averageDuration: '0:00',
-        categoryStats: [],
-        qualityStats: [],
-        noiseStats: [],
-        ratingStats: [],
-        recentActivity: 0
-      };
+  useEffect(() => {
+    calculateAnalytics();
+  }, [tapes, selectedTimeRange]);
+
+  const calculateAnalytics = () => {
+    setLoading(true);
+    
+    // Filter tapes based on time range
+    const filteredTapes = filterTapesByTimeRange(tapes, selectedTimeRange);
+    
+    const totalDuration = getTotalDuration(filteredTapes);
+    const averageDuration = getAverageDuration(filteredTapes);
+    
+    const analytics: AnalyticsData = {
+      totalTapes: filteredTapes.length,
+      totalDuration: formatDuration(totalDuration),
+      averageDuration: formatDuration(averageDuration),
+      categoryStats: getCategoryStats(filteredTapes),
+      qualityStats: getQualityStats(filteredTapes),
+      topQuestionTypes: getTopQuestionTypes(filteredTapes),
+      assigneeStats: getAssigneeStats(filteredTapes),
+      broadcastStats: getBroadcastStats(filteredTapes),
+      noiseStats: getNoiseStats(filteredTapes),
+      ratingDistribution: getRatingDistribution(filteredTapes),
+      monthlyStats: getMonthlyStats(filteredTapes),
+      processingStats: getProcessingStats(filteredTapes),
+      topSubjects: getTopSubjects(filteredTapes),
+      materialClassificationStats: getMaterialClassificationStats(filteredTapes)
+    };
+    
+    setAnalytics(analytics);
+    setLoading(false);
+  };
+
+  const handleExportDashboard = (format: 'pdf' | 'excel') => {
+    try {
+      const filteredTapes = filterTapesByTimeRange(tapes, selectedTimeRange);
+      exportDashboardAnalytics(filteredTapes, format);
+      setNotification({ 
+        message: `تم تصدير تحليلات لوحة التحكم بصيغة ${format === 'pdf' ? 'PDF' : 'Excel'} بنجاح`, 
+        type: 'success' 
+      });
+      setTimeout(() => setNotification(null), 3000);
+    } catch (error) {
+      console.error('Dashboard export error:', error);
+      setNotification({ 
+        message: `حدث خطأ في تصدير التحليلات: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`, 
+        type: 'error' 
+      });
+      setTimeout(() => setNotification(null), 5000);
     }
+  };
 
-    // Calculate category distribution
-    const categoryCount = tapes.reduce((acc, tape) => {
-      acc[tape.category] = (acc[tape.category] || 0) + 1;
+  const filterTapesByTimeRange = (tapes: Tape[], range: string) => {
+    if (range === 'all') return tapes;
+    
+    const now = new Date();
+    const cutoffDate = new Date();
+    
+    switch (range) {
+      case '30d':
+        cutoffDate.setDate(now.getDate() - 30);
+        break;
+      case '90d':
+        cutoffDate.setDate(now.getDate() - 90);
+        break;
+      case '1y':
+        cutoffDate.setFullYear(now.getFullYear() - 1);
+        break;
+    }
+    
+    return tapes.filter(tape => new Date(tape.created_at) >= cutoffDate);
+  };
+
+  const getTotalDuration = (tapes: Tape[]) => {
+    return tapes.reduce((total, tape) => {
+      try {
+        const parts = tape.duration.split(':').map(Number);
+        if (parts.length === 2) {
+          // Format HH:MM
+          const [hours, minutes] = parts;
+          return total + (hours * 3600) + (minutes * 60);
+        } else if (parts.length === 3) {
+          // Format HH:MM:SS
+          const [hours, minutes, seconds] = parts;
+          return total + (hours * 3600) + (minutes * 60) + (seconds || 0);
+        }
+        return total;
+      } catch (error) {
+        console.warn(`Invalid duration format: ${tape.duration}`);
+        return total;
+      }
+    }, 0);
+  };
+
+  const getAverageDuration = (tapes: Tape[]) => {
+    if (tapes.length === 0) return 0;
+    return getTotalDuration(tapes) / tapes.length;
+  };
+
+  const formatDuration = (seconds: number) => {
+    if (isNaN(seconds) || seconds < 0) return '00:00:00';
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const getCategoryStats = (tapes: Tape[]) => {
+    const stats = tapes.reduce((acc, tape) => {
+      if (!acc[tape.category]) {
+        acc[tape.category] = { count: 0, duration: 0 };
+      }
+      acc[tape.category].count++;
+      
+      try {
+        const parts = tape.duration.split(':').map(Number);
+        if (parts.length === 2) {
+          // Format HH:MM
+          const [hours, minutes] = parts;
+          acc[tape.category].duration += (hours * 3600) + (minutes * 60);
+        } else if (parts.length === 3) {
+          // Format HH:MM:SS
+          const [hours, minutes, seconds] = parts;
+          acc[tape.category].duration += (hours * 3600) + (minutes * 60) + (seconds || 0);
+        }
+      } catch (error) {
+        console.warn(`Invalid duration format: ${tape.duration}`);
+      }
+      
       return acc;
-    }, {} as Record<string, number>);
-
-    const categoryStats = Object.entries(categoryCount).map(([category, count]) => ({
+    }, {} as Record<string, { count: number; duration: number }>);
+    
+    return Object.entries(stats).map(([category, data]) => ({
       category,
-      count,
-      percentage: Math.round((count / tapes.length) * 100)
-    }));
+      count: data.count,
+      percentage: ((data.count / tapes.length) * 100).toFixed(1),
+      duration: formatDuration(data.duration)
+    })).sort((a, b) => b.count - a.count);
+  };
 
-    // Calculate quality distribution
-    const qualityCount = tapes.reduce((acc, tape) => {
+  const getQualityStats = (tapes: Tape[]) => {
+    const stats = tapes.reduce((acc, tape) => {
       acc[tape.audio_quality] = (acc[tape.audio_quality] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
-
-    const qualityStats = Object.entries(qualityCount).map(([quality, count]) => ({
+    
+    return Object.entries(stats).map(([quality, count]) => ({
       quality,
       count,
-      percentage: Math.round((count / tapes.length) * 100)
-    }));
+      percentage: ((count / tapes.length) * 100).toFixed(1)
+    })).sort((a, b) => b.count - a.count);
+  };
 
-    // Calculate noise type distribution
-    const noiseCount = tapes.reduce((acc, tape) => {
-      const noiseType = tape.noise_type || 'None';
-      acc[noiseType] = (acc[noiseType] || 0) + 1;
+  const getTopQuestionTypes = (tapes: Tape[]) => {
+    const allTypes = tapes.flatMap(tape => tape.question_types);
+    const typeCounts = allTypes.reduce((acc, type) => {
+      acc[type] = (acc[type] || 0) + 1;
       return acc;
     }, {} as Record<string, number>);
+    
+    return Object.entries(typeCounts)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 10)
+      .map(([type, count]) => ({ type, count }));
+  };
 
-    const noiseStats = Object.entries(noiseCount).map(([type, count]) => ({
-      type,
-      count,
-      percentage: Math.round((count / tapes.length) * 100)
-    }));
-
-    // Calculate rating distribution
-    const ratingCount = tapes.reduce((acc, tape) => {
-      const rating = tape.material_rating || 0;
-      acc[rating] = (acc[rating] || 0) + 1;
-      return acc;
-    }, {} as Record<number, number>);
-
-    const ratingStats = Object.entries(ratingCount).map(([rating, count]) => ({
-      rating: parseInt(rating),
-      count,
-      percentage: Math.round((count / tapes.length) * 100)
-    }));
-
-    // Calculate average duration (simplified - assuming duration is in MM:SS format)
-    const totalMinutes = tapes.reduce((acc, tape) => {
-      const [minutes, seconds] = tape.duration.split(':').map(Number);
-      return acc + minutes + (seconds / 60);
-    }, 0);
-
-    const avgMinutes = Math.floor(totalMinutes / tapes.length);
-    const avgSeconds = Math.round(((totalMinutes / tapes.length) - avgMinutes) * 60);
-    const averageDuration = `${avgMinutes}:${avgSeconds.toString().padStart(2, '0')}`;
-
-    // Calculate recent activity (tapes created in last 7 days)
-    const weekAgo = new Date();
-    weekAgo.setDate(weekAgo.getDate() - 7);
-    const recentActivity = tapes.filter(tape => 
-      new Date(tape.created_at) > weekAgo
-    ).length;
-
+  const getAssigneeStats = (tapes: Tape[]) => {
+    const studyStats = {} as Record<string, { count: number; totalRating: number }>;
+    const editingStats = {} as Record<string, { count: number; totalRating: number }>;
+    
+    tapes.forEach(tape => {
+      if (tape.study_assignee) {
+        if (!studyStats[tape.study_assignee]) {
+          studyStats[tape.study_assignee] = { count: 0, totalRating: 0 };
+        }
+        studyStats[tape.study_assignee].count++;
+        studyStats[tape.study_assignee].totalRating += tape.material_rating;
+      }
+      
+      if (tape.editing_assignee) {
+        if (!editingStats[tape.editing_assignee]) {
+          editingStats[tape.editing_assignee] = { count: 0, totalRating: 0 };
+        }
+        editingStats[tape.editing_assignee].count++;
+        editingStats[tape.editing_assignee].totalRating += tape.material_rating;
+      }
+    });
+    
     return {
-      totalTapes: tapes.length,
-      averageDuration,
-      categoryStats,
-      qualityStats,
-      noiseStats,
-      ratingStats,
-      recentActivity
+      study: Object.entries(studyStats).map(([assignee, data]) => ({
+        assignee,
+        count: data.count,
+        avgRating: data.count > 0 ? (data.totalRating / data.count) : 0
+      })).sort((a, b) => b.count - a.count).slice(0, 5),
+      editing: Object.entries(editingStats).map(([assignee, data]) => ({
+        assignee,
+        count: data.count,
+        avgRating: data.count > 0 ? (data.totalRating / data.count) : 0
+      })).sort((a, b) => b.count - a.count).slice(0, 5)
     };
   };
 
-  const analytics = calculateAnalytics();
+  const getBroadcastStats = (tapes: Tape[]) => {
+    const stats = tapes.reduce((acc, tape) => {
+      if (tape.broadcast_evaluation) {
+        acc[tape.broadcast_evaluation] = (acc[tape.broadcast_evaluation] || 0) + 1;
+      }
+      return acc;
+    }, {} as Record<string, number>);
+    
+    const total = Object.values(stats).reduce((sum, count) => sum + count, 0);
+    
+    return Object.entries(stats).map(([evaluation, count]) => ({
+      evaluation,
+      count,
+      percentage: total > 0 ? ((count / total) * 100).toFixed(1) : '0'
+    })).sort((a, b) => b.count - a.count);
+  };
 
-  if (loading) {
+  const getNoiseStats = (tapes: Tape[]) => {
+    const stats = tapes.reduce((acc, tape) => {
+      if (tape.noise_type) {
+        acc[tape.noise_type] = (acc[tape.noise_type] || 0) + 1;
+      }
+      return acc;
+    }, {} as Record<string, number>);
+    
+    const total = Object.values(stats).reduce((sum, count) => sum + count, 0);
+    
+    return Object.entries(stats).map(([type, count]) => ({
+      type,
+      count,
+      percentage: total > 0 ? ((count / total) * 100).toFixed(1) : '0'
+    })).sort((a, b) => b.count - a.count);
+  };
+
+  const getRatingDistribution = (tapes: Tape[]) => {
+    const ratedTapes = tapes.filter(tape => tape.material_rating > 0);
+    const stats = ratedTapes.reduce((acc, tape) => {
+      acc[tape.material_rating] = (acc[tape.material_rating] || 0) + 1;
+      return acc;
+    }, {} as Record<number, number>);
+    
+    return [1, 2, 3, 4, 5].map(rating => ({
+      rating,
+      count: stats[rating] || 0,
+      percentage: ratedTapes.length > 0 ? (((stats[rating] || 0) / ratedTapes.length) * 100).toFixed(1) : '0'
+    }));
+  };
+
+  const getMonthlyStats = (tapes: Tape[]) => {
+    const monthlyData = tapes.reduce((acc, tape) => {
+      const date = new Date(tape.created_at);
+      const monthKey = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}`;
+      acc[monthKey] = (acc[monthKey] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    
+    return Object.entries(monthlyData)
+      .sort(([a], [b]) => b.localeCompare(a))
+      .slice(0, 12)
+      .map(([month, count]) => ({ month, count }));
+  };
+
+  const getProcessingStats = (tapes: Tape[]) => {
+    return {
+      withStudyDuration: tapes.filter(tape => tape.duration_after_study).length,
+      withEditingDuration: tapes.filter(tape => tape.duration_after_editing).length,
+      withMarkers: tapes.filter(tape => tape.has_markers).length,
+      withContentMarkers: tapes.filter(tape => tape.has_content_markers).length,
+      withBroadcastEval: tapes.filter(tape => tape.broadcast_evaluation).length
+    };
+  };
+
+  const getTopSubjects = (tapes: Tape[]) => {
+    const allSubjects = tapes.flatMap(tape => tape.subject_classification);
+    const subjectCounts = allSubjects.reduce((acc, subject) => {
+      acc[subject] = (acc[subject] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    
+    return Object.entries(subjectCounts)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 8)
+      .map(([subject, count]) => ({ subject, count }));
+  };
+
+  const getMaterialClassificationStats = (tapes: Tape[]) => {
+    const allClassifications = tapes.flatMap(tape => tape.material_classification);
+    const classificationCounts = allClassifications.reduce((acc, classification) => {
+      acc[classification] = (acc[classification] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+    
+    return Object.entries(classificationCounts)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 8)
+      .map(([classification, count]) => ({ classification, count }));
+  };
+
+  if (loading || !analytics) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="animate-pulse">
-            <div className="h-8 bg-slate-200 rounded w-64 mb-8"></div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="bg-white rounded-xl p-6 shadow-sm">
-                  <div className="h-4 bg-slate-200 rounded w-24 mb-4"></div>
-                  <div className="h-8 bg-slate-200 rounded w-16"></div>
-                </div>
-              ))}
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="bg-white p-6 rounded-xl shadow-md border border-gray-200 animate-pulse">
+              <div className="h-4 bg-gray-200 rounded mb-2"></div>
+              <div className="h-8 bg-gray-200 rounded"></div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-6">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">Dashboard</h1>
-          <p className="text-slate-600">Overview of your tape collection and analytics</p>
-        </div>
-
-        {/* Key Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-600 mb-1">Total Tapes</p>
-                <p className="text-2xl font-bold text-slate-800">{analytics.totalTapes}</p>
-              </div>
-              <div className="p-3 bg-blue-100 rounded-lg">
-                <FileText className="w-6 h-6 text-blue-600" />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-600 mb-1">Avg Duration</p>
-                <p className="text-2xl font-bold text-slate-800">{analytics.averageDuration}</p>
-              </div>
-              <div className="p-3 bg-green-100 rounded-lg">
-                <Clock className="w-6 h-6 text-green-600" />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-600 mb-1">Recent Activity</p>
-                <p className="text-2xl font-bold text-slate-800">{analytics.recentActivity}</p>
-                <p className="text-xs text-slate-500">Last 7 days</p>
-              </div>
-              <div className="p-3 bg-purple-100 rounded-lg">
-                <TrendingUp className="w-6 h-6 text-purple-600" />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow duration-300">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-medium text-slate-600 mb-1">Categories</p>
-                <p className="text-2xl font-bold text-slate-800">{analytics.categoryStats.length}</p>
-              </div>
-              <div className="p-3 bg-orange-100 rounded-lg">
-                <BarChart3 className="w-6 h-6 text-orange-600" />
-              </div>
-            </div>
+    <div className="space-y-6 animate-fade-in-up">
+      {/* Notification */}
+      {notification && (
+        <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg notification-enter hover-lift ${
+          notification.type === 'success' ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-red-100 text-red-700 border border-red-200'
+        }`}>
+          <div className="flex items-center gap-2">
+            {notification.type === 'success' ? (
+              <CheckCircle className="w-5 h-5 animate-bounce-in" />
+            ) : (
+              <AlertCircle className="w-5 h-5 animate-wiggle" />
+            )}
+            <span>{notification.message}</span>
           </div>
         </div>
+      )}
 
-        {/* Charts and Analytics */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Category Distribution */}
-          <div className="bg-white rounded-xl p-6 shadow-sm">
-            <div className="flex items-center mb-6">
-              <BarChart3 className="w-5 h-5 text-blue-600 mr-2" />
-              <h2 className="text-lg font-semibold text-slate-800">Category Distribution</h2>
+      {/* Time Range Filter */}
+      <div className="glass-effect p-4 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-slide-in-right">
+        <div className="flex items-center justify-between animate-fade-in mb-4">
+          <h3 className="text-lg font-semibold gradient-text">فترة التحليل</h3>
+          <div className="flex gap-2 stagger-animation">
+            {[
+              { key: 'all', label: 'الكل' },
+              { key: '30d', label: '30 يوم' },
+              { key: '90d', label: '90 يوم' },
+              { key: '1y', label: 'سنة' }
+            ].map(({ key, label }) => (
+              <button
+                key={key}
+                onClick={() => setSelectedTimeRange(key as any)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 hover-lift ${
+                  selectedTimeRange === key
+                    ? 'bg-emerald-gradient text-white animate-glow shadow-emerald'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover-scale'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
+            <div>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">إجمالي الأشرطة</p>
+              <p className="text-3xl font-bold gradient-text animate-scale-in">{analytics.totalTapes}</p>
             </div>
-            <div className="space-y-4">
-              {analytics.categoryStats.map(({ category, count, percentage }) => (
-                <div key={category} className="animate-fade-in-up">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-slate-700">{category}</span>
-                    <span className="text-sm text-slate-600 font-medium">
-                      {count} ({percentage}%)
-                    </span>
-                  </div>
-                  <div className="relative">
-                    <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
-                      <div
-                        className="bg-blue-500 h-3 rounded-full transition-all duration-1000"
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
+            <div className="p-3 bg-emerald-100 rounded-full hover-rotate animate-bounce-in">
+              <BarChart3 className="w-6 h-6 text-emerald-600 animate-pulse-soft" />
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
+            <div>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">إجمالي الوقت</p>
+              <p className="text-2xl font-bold gradient-text animate-scale-in">{analytics.totalDuration}</p>
+            </div>
+            <div className="p-3 bg-blue-100 rounded-full hover-rotate animate-bounce-in">
+              <Clock className="w-6 h-6 text-blue-600 animate-pulse-soft" />
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
+            <div>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">متوسط الطول</p>
+              <p className="text-2xl font-bold gradient-text animate-scale-in">{analytics.averageDuration}</p>
+            </div>
+            <div className="p-3 bg-purple-100 rounded-full hover-rotate animate-bounce-in">
+              <Activity className="w-6 h-6 text-purple-600 animate-pulse-soft" />
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
+            <div>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">متوسط التقييم</p>
+              <p className="text-3xl font-bold gradient-text animate-scale-in">
+                {(analytics.ratingDistribution.reduce((sum, item) => sum + (item.rating * item.count), 0) / 
+                  analytics.ratingDistribution.reduce((sum, item) => sum + item.count, 0) || 0).toFixed(1)}
+              </p>
+            </div>
+            <div className="p-3 bg-yellow-100 rounded-full hover-rotate animate-bounce-in">
+              <Star className="w-6 h-6 text-yellow-600 animate-heartbeat" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Processing Stats */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
+            <div>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">مدروسة</p>
+              <p className="text-2xl font-bold text-emerald-600 animate-scale-in">{analytics.processingStats.withStudyDuration}</p>
+              <p className="text-xs text-slate-500 animate-fade-in">
+                {((analytics.processingStats.withStudyDuration / analytics.totalTapes) * 100).toFixed(1)}%
+              </p>
+            </div>
+            <div className="p-3 bg-emerald-100 rounded-full hover-rotate animate-bounce-in">
+              <FileText className="w-6 h-6 text-emerald-600 animate-pulse-soft" />
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
+            <div>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">محررة</p>
+              <p className="text-2xl font-bold text-blue-600 animate-scale-in">{analytics.processingStats.withEditingDuration}</p>
+              <p className="text-xs text-slate-500 animate-fade-in">
+                {((analytics.processingStats.withEditingDuration / analytics.totalTapes) * 100).toFixed(1)}%
+              </p>
+            </div>
+            <div className="p-3 bg-blue-100 rounded-full hover-rotate animate-bounce-in">
+              <Zap className="w-6 h-6 text-blue-600 animate-pulse-soft" />
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
+            <div>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">بها ماركات</p>
+              <p className="text-2xl font-bold text-orange-600 animate-scale-in">{analytics.processingStats.withMarkers}</p>
+              <p className="text-xs text-slate-500 animate-fade-in">
+                {((analytics.processingStats.withMarkers / analytics.totalTapes) * 100).toFixed(1)}%
+              </p>
+            </div>
+            <div className="p-3 bg-orange-100 rounded-full hover-rotate animate-bounce-in">
+              <Tag className="w-6 h-6 text-orange-600 animate-pulse-soft" />
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
+            <div>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">ماركات محتوى</p>
+              <p className="text-2xl font-bold text-red-600 animate-scale-in">{analytics.processingStats.withContentMarkers}</p>
+              <p className="text-xs text-slate-500 animate-fade-in">
+                {((analytics.processingStats.withContentMarkers / analytics.totalTapes) * 100).toFixed(1)}%
+              </p>
+            </div>
+            <div className="p-3 bg-red-100 rounded-full hover-rotate animate-bounce-in">
+              <AlertCircle className="w-6 h-6 text-red-600 animate-pulse-soft" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Charts Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-animation animate-fade-in-up">
+        {/* Category Distribution */}
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
+          <h3 className="text-lg font-semibold gradient-text mb-4 flex items-center gap-2 animate-slide-in-right">
+            <PieChart className="w-5 h-5 animate-pulse-soft" />
+            توزيع التصنيفات
+          </h3>
+          <div className="space-y-3 stagger-animation">
+            {analytics.categoryStats.map(({ category, count, percentage, duration }) => (
+              <div key={category} className="space-y-2 animate-fade-in-up">
+                <div className="flex items-center justify-between hover-scale transition-all duration-300">
+                  <span className="text-sm font-medium text-slate-700">{category}</span>
+                  <div className="text-right">
+                    <span className="text-sm text-slate-600">{count} ({percentage}%)</span>
+                    <p className="text-xs text-slate-500">{duration}</p>
                   </div>
                 </div>
-              ))}
-            </div>
+                <div className="w-full bg-slate-200 rounded-full h-2 progress-bar">
+                  <div
+                    className="bg-emerald-600 h-2 rounded-full transition-all duration-1000"
+                    style={{ width: `${percentage}%` }}
+                  />
+                </div>
+              </div>
+            ))}
           </div>
+        </div>
 
-          {/* Audio Quality Distribution */}
-          <div className="bg-white rounded-xl p-6 shadow-sm">
-            <div className="flex items-center mb-6">
-              <Volume2 className="w-5 h-5 text-green-600 mr-2" />
-              <h2 className="text-lg font-semibold text-slate-800">Audio Quality</h2>
-            </div>
-            <div className="space-y-4">
-              {analytics.qualityStats.map(({ quality, count, percentage }) => (
-                <div key={quality} className="animate-fade-in-up">
+        {/* Audio Quality */}
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
+          <h3 className="text-lg font-semibold gradient-text mb-4 flex items-center gap-2 animate-slide-in-right">
+            <Star className="w-5 h-5 animate-pulse-soft" />
+            جودة الصوت
+          </h3>
+          <div className="space-y-3 stagger-animation">
+            {analytics.qualityStats.map(({ quality, count, percentage }) => {
+              const colors = {
+                [AudioQuality.EXCELLENT]: 'bg-green-600',
+                [AudioQuality.GOOD]: 'bg-blue-600',
+                [AudioQuality.AVERAGE]: 'bg-yellow-600',
+                [AudioQuality.POOR]: 'bg-red-600'
+              };
+              
+              return (
+                <div key={quality} className="animate-fade-in-up hover-scale transition-all duration-300">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-medium text-slate-700">{quality}</span>
                     <span className="text-sm text-slate-600 font-medium">
                       {count} ({percentage}%)
                     </span>
                   </div>
-                  <div className="relative">
-                    <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
-                      <div
-                        className="bg-green-500 h-3 rounded-full transition-all duration-1000"
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
+                  <div className="w-full bg-slate-200 rounded-full h-2 progress-bar">
+                    <div
+                      className={`${colors[quality as AudioQuality]} h-2 rounded-full transition-all duration-1000`}
+                      style={{ width: `${percentage}%` }}
+                    />
                   </div>
                 </div>
-              ))}
+              );
+            })}
+          </div>
+        </div>
+        
+
+        {/* Broadcast Evaluation */}
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <CheckCircle className="w-5 h-5 animate-pulse-soft text-green-500" />
+            تقييم إمكانية البث
+          </h3>
+          <div className="space-y-4 stagger-animation">
+            {analytics.broadcastStats.map(({ evaluation, count, percentage }) => (
+              <div key={evaluation} className="animate-fade-in-up hover-scale transition-all duration-300">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-slate-700">{evaluation}</span>
+                  <span className="text-sm text-slate-600 font-medium">
+                    {count} ({percentage}%)
+                  </span>
+                </div>
+                <div className="relative">
+                  <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                    <div
+                      className="bg-purple-500 h-3 rounded-full transition-all duration-1000 progress-bar shadow-purple"
+                      style={{ width: `${percentage}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Noise Types */}
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <Zap className="w-5 h-5 animate-pulse-soft text-orange-500" />
+            أنواع الشوشرة
+          </h3>
+          <div className="space-y-4 stagger-animation">
+            {analytics.noiseStats.map(({ type, count, percentage }) => (
+              <div key={type} className="animate-fade-in-up hover-scale transition-all duration-300">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-sm font-medium text-slate-700">{type}</span>
+                  <span className="text-sm text-slate-600 font-medium">
+                    {count} ({percentage}%)
+                  </span>
+                </div>
+                <div className="relative">
+                  <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+                    <div
+                      className="bg-orange-500 h-3 rounded-full transition-all duration-1000 progress-bar shadow-orange"
+                      style={{ width: `${percentage}%` }}
+                    />
+                  </div>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <span className="text-xs font-medium text-white drop-shadow-sm">
+                      {percentage}%
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Team Performance */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Study Assignees */}
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <Users className="w-5 h-5 animate-pulse-soft text-blue-500" />
+            أداء فريق الدراسة
+          </h3>
+          <div className="space-y-4 stagger-animation max-h-64 overflow-y-auto">
+            {analytics.assigneeStats.study.map(({ assignee, count, avgRating }) => (
+              <div key={assignee} className="flex items-center justify-between p-4 bg-gradient-to-r from-slate-50 to-blue-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-fade-in-up">
+                <div>
+                  <p className="font-medium text-gray-900">{assignee}</p>
+                  <p className="text-sm text-gray-600">{count} شريط</p>
+                </div>
+                <div className="text-right">
+                  <div className="flex items-center gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-4 h-4 ${
+                          i < Math.round(avgRating) ? 'text-yellow-400 fill-current' : 'text-gray-300'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-sm text-gray-600">{avgRating.toFixed(1)}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Editing Assignees */}
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <Zap className="w-5 h-5 animate-pulse-soft text-purple-500" />
+            أداء فريق التحرير
+          </h3>
+          <div className="space-y-4 stagger-animation max-h-64 overflow-y-auto">
+            {analytics.assigneeStats.editing.map(({ assignee, count, avgRating }) => (
+              <div key={assignee} className="flex items-center justify-between p-4 bg-gradient-to-r from-slate-50 to-purple-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-fade-in-up">
+                <div>
+                  <p className="font-semibold text-slate-900 animate-slide-in-right">{assignee}</p>
+                  <p className="text-sm text-slate-600 animate-fade-in">{count} شريط</p>
+                </div>
+                <div className="text-right">
+                  <div className="flex items-center gap-1 animate-scale-in">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-4 h-4 transition-all duration-300 ${
+                          i < Math.round(avgRating) ? 'text-amber-400 fill-current animate-heartbeat' : 'text-slate-300'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-sm text-slate-600 font-medium animate-fade-in">{avgRating.toFixed(1)}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Rating Distribution */}
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+          <Award className="w-5 h-5 animate-pulse-soft text-amber-500" />
+          توزيع تقييمات المواد
+        </h3>
+        <div className="grid grid-cols-5 gap-6 stagger-animation">
+          {analytics.ratingDistribution.map(({ rating, count, percentage }) => (
+            <div key={rating} className="text-center p-6 bg-gradient-to-br from-slate-50 to-amber-50 rounded-xl hover-lift transition-all duration-300 border border-slate-200 animate-scale-in">
+              <div className="flex items-center justify-center gap-1 mb-3 animate-bounce-in">
+                {[...Array(rating)].map((_, i) => (
+                  <Star key={i} className="w-4 h-4 text-amber-400 fill-current animate-heartbeat" />
+                ))}
+              </div>
+              <p className="text-3xl font-bold gradient-text animate-scale-in">{count}</p>
+              <p className="text-sm text-slate-600 font-medium animate-fade-in">{percentage}%</p>
+              <div className="mt-2 w-full bg-slate-200 rounded-full h-2">
+                <div
+                  className="bg-amber-500 h-2 rounded-full transition-all duration-1000 progress-bar"
+                  style={{ width: `${percentage}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Top Content Areas */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-animation animate-fade-in-up">
+        {/* Top Question Types */}
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <Tag className="w-5 h-5 animate-pulse-soft text-green-500" />
+            أكثر أنواع الأسئلة شيوعاً
+          </h3>
+          <div className="grid grid-cols-2 gap-4 stagger-animation max-h-64 overflow-y-auto">
+            {analytics.topQuestionTypes.map(({ type, count }) => (
+              <div key={type} className="text-center p-4 bg-gradient-to-br from-slate-50 to-green-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-scale-in">
+                <p className="text-2xl font-bold text-emerald-600 animate-scale-in">{count}</p>
+                <p className="text-sm text-slate-700 font-medium animate-fade-in">{type}</p>
+                <div className="mt-2 w-full bg-slate-200 rounded-full h-1">
+                  <div
+                    className="bg-emerald-500 h-1 rounded-full transition-all duration-1000"
+                    style={{ width: `${(count / Math.max(...analytics.topQuestionTypes.map(q => q.count))) * 100}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Top Subjects */}
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+          <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+            <FileText className="w-5 h-5 animate-pulse-soft text-blue-500" />
+            أكثر المواضيع شيوعاً
+          </h3>
+          <div className="grid grid-cols-2 gap-4 stagger-animation max-h-64 overflow-y-auto">
+            {analytics.topSubjects.map(({ subject, count }) => (
+              <div key={subject} className="text-center p-4 bg-gradient-to-br from-slate-50 to-blue-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-scale-in">
+                <p className="text-2xl font-bold text-blue-600 animate-scale-in">{count}</p>
+                <p className="text-sm text-slate-700 font-medium animate-fade-in">{subject}</p>
+                <div className="mt-2 w-full bg-slate-200 rounded-full h-1">
+                  <div
+                    className="bg-blue-500 h-1 rounded-full transition-all duration-1000"
+                    style={{ width: `${(count / Math.max(...analytics.topSubjects.map(s => s.count))) * 100}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Material Classifications */}
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+          <Target className="w-5 h-5 animate-pulse-soft text-purple-500" />
+          التقسيم الموضوعي للمواد
+        </h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 stagger-animation max-h-64 overflow-y-auto">
+          {analytics.materialClassificationStats.map(({ classification, count }) => (
+            <div key={classification} className="text-center p-4 bg-gradient-to-br from-slate-50 to-purple-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-scale-in">
+              <p className="text-2xl font-bold text-purple-600 animate-scale-in">{count}</p>
+              <p className="text-sm text-slate-700 font-medium animate-fade-in">{classification}</p>
+              <div className="mt-2 w-full bg-slate-200 rounded-full h-1">
+                <div
+                  className="bg-purple-500 h-1 rounded-full transition-all duration-1000"
+                  style={{ width: `${(count / Math.max(...analytics.materialClassificationStats.map(m => m.count))) * 100}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Monthly Activity */}
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+          <Calendar className="w-5 h-5 animate-pulse-soft text-indigo-500" />
+          النشاط الشهري
+        </h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 stagger-animation max-h-64 overflow-y-auto">
+          {analytics.monthlyStats.map(({ month, count }) => (
+            <div key={month} className="text-center p-4 bg-gradient-to-br from-slate-50 to-indigo-50 rounded-lg hover-lift transition-all duration-300 border border-slate-200 animate-scale-in">
+              <p className="text-2xl font-bold text-indigo-600 animate-scale-in">{count}</p>
+              <p className="text-sm text-slate-700 font-medium animate-fade-in">{month}</p>
+              <div className="mt-2 w-full bg-slate-200 rounded-full h-1">
+                <div
+                  className="bg-indigo-500 h-1 rounded-full transition-all duration-1000"
+                  style={{ width: `${(count / Math.max(...analytics.monthlyStats.map(m => m.count))) * 100}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Performance Overview Chart */}
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+          <TrendingUp className="w-5 h-5 animate-pulse-soft text-emerald-500" />
+          نظرة عامة على الأداء
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation">
+          <div className="text-center p-6 bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl border border-emerald-200 animate-scale-in">
+            <div className="w-16 h-16 mx-auto mb-4 bg-emerald-100 rounded-full flex items-center justify-center">
+              <CheckCircle className="w-8 h-8 text-emerald-600 animate-heartbeat" />
+            </div>
+            <p className="text-2xl font-bold text-emerald-600 animate-scale-in">
+              {((analytics.processingStats.withStudyDuration / analytics.totalTapes) * 100).toFixed(0)}%
+            </p>
+            <p className="text-sm text-emerald-700 font-medium animate-fade-in">معدل الدراسة</p>
+            <div className="mt-3 w-full bg-emerald-200 rounded-full h-2">
+              <div
+                className="bg-emerald-500 h-2 rounded-full transition-all duration-1000 progress-bar"
+                style={{ width: `${((analytics.processingStats.withStudyDuration / analytics.totalTapes) * 100)}%` }}
+              />
             </div>
           </div>
 
-          {/* Material Rating Distribution */}
-          <div className="bg-white rounded-xl p-6 shadow-sm">
-            <div className="flex items-center mb-6">
-              <Star className="w-5 h-5 text-yellow-600 mr-2" />
-              <h2 className="text-lg font-semibold text-slate-800">Material Ratings</h2>
+          <div className="text-center p-6 bg-gradient-to-br from-blue-50 to-sky-50 rounded-xl border border-blue-200 animate-scale-in">
+            <div className="w-16 h-16 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+              <Zap className="w-8 h-8 text-blue-600 animate-pulse-soft" />
             </div>
-            <div className="space-y-4">
-              {analytics.ratingStats
-                .sort((a, b) => b.rating - a.rating)
-                .map(({ rating, count, percentage }) => (
-                <div key={rating} className="animate-fade-in-up">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center">
-                      <span className="text-sm font-medium text-slate-700 mr-2">{rating}</span>
-                      <div className="flex">
-                        {[...Array(5)].map((_, i) => (
-                          <Star
-                            key={i}
-                            className={`w-3 h-3 ${
-                              i < rating ? 'text-yellow-400 fill-current' : 'text-slate-300'
-                            }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    <span className="text-sm text-slate-600 font-medium">
-                      {count} ({percentage}%)
-                    </span>
-                  </div>
-                  <div className="relative">
-                    <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
-                      <div
-                        className="bg-yellow-500 h-3 rounded-full transition-all duration-1000"
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
+            <p className="text-2xl font-bold text-blue-600 animate-scale-in">
+              {((analytics.processingStats.withEditingDuration / analytics.totalTapes) * 100).toFixed(0)}%
+            </p>
+            <p className="text-sm text-blue-700 font-medium animate-fade-in">معدل التحرير</p>
+            <div className="mt-3 w-full bg-blue-200 rounded-full h-2">
+              <div
+                className="bg-blue-500 h-2 rounded-full transition-all duration-1000 progress-bar"
+                style={{ width: `${((analytics.processingStats.withEditingDuration / analytics.totalTapes) * 100)}%` }}
+              />
             </div>
           </div>
 
-          {/* Noise Type Distribution */}
-          <div className="bg-white rounded-xl p-6 shadow-sm">
-            <div className="flex items-center mb-6">
-              <AlertTriangle className="w-5 h-5 text-orange-600 mr-2" />
-              <h2 className="text-lg font-semibold text-slate-800">Noise Types</h2>
+          <div className="text-center p-6 bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl border border-purple-200 animate-scale-in">
+            <div className="w-16 h-16 mx-auto mb-4 bg-purple-100 rounded-full flex items-center justify-center">
+              <Star className="w-8 h-8 text-purple-600 animate-heartbeat" />
             </div>
-            <div className="space-y-4">
-              {analytics.noiseStats.map(({ type, count, percentage }) => (
-                <div key={type} className="animate-fade-in-up">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium text-slate-700">{type}</span>
-                    <span className="text-sm text-slate-600 font-medium">
-                      {count} ({percentage}%)
-                    </span>
-                  </div>
-                  <div className="relative">
-                    <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
-                      <div
-                        className="bg-orange-500 h-3 rounded-full transition-all duration-1000"
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ))}
+            <p className="text-2xl font-bold text-purple-600 animate-scale-in">
+              {analytics.ratingDistribution.reduce((sum, item) => sum + item.count, 0) > 0 ? 
+                ((analytics.ratingDistribution.reduce((sum, item) => sum + item.count, 0) / analytics.totalTapes) * 100).toFixed(0) : 0}%
+            </p>
+            <p className="text-sm text-purple-700 font-medium animate-fade-in">معدل التقييم</p>
+            <div className="mt-3 w-full bg-purple-200 rounded-full h-2">
+              <div
+                className="bg-purple-500 h-2 rounded-full transition-all duration-1000 progress-bar"
+                style={{ width: `${analytics.ratingDistribution.reduce((sum, item) => sum + item.count, 0) > 0 ? 
+                  ((analytics.ratingDistribution.reduce((sum, item) => sum + item.count, 0) / analytics.totalTapes) * 100) : 0}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="text-center p-6 bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl border border-orange-200 animate-scale-in">
+            <div className="w-16 h-16 mx-auto mb-4 bg-orange-100 rounded-full flex items-center justify-center">
+              <Activity className="w-8 h-8 text-orange-600 animate-float" />
+            </div>
+            <p className="text-2xl font-bold text-orange-600 animate-scale-in">
+              {((analytics.processingStats.withBroadcastEval / analytics.totalTapes) * 100).toFixed(0)}%
+            </p>
+            <p className="text-sm text-orange-700 font-medium animate-fade-in">جاهزية البث</p>
+            <div className="mt-3 w-full bg-orange-200 rounded-full h-2">
+              <div
+                className="bg-orange-500 h-2 rounded-full transition-all duration-1000 progress-bar"
+                style={{ width: `${((analytics.processingStats.withBroadcastEval / analytics.totalTapes) * 100)}%` }}
+              />
             </div>
           </div>
         </div>
