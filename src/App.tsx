@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Download, BarChart3, Search, Archive, BookOpen } from 'lucide-react';
+import { Plus, Download, BarChart3, Search, Archive, BookOpen, CheckCircle, AlertCircle } from 'lucide-react';
 import { TapeForm } from './components/TapeForm';
 import { TapeCard } from './components/TapeCard';
 import { TapeDetails } from './components/TapeDetails';
