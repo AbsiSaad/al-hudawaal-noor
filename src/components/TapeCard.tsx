@@ -77,12 +77,12 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
   const processingStatus = getProcessingProgress();
 
   return (
-    <div className="bg-white/95 backdrop-blur-sm rounded-lg shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 overflow-hidden group hover:border-green-200 animate-fade-in-up">
+    <div className="glass-effect rounded-xl shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/50 overflow-hidden group hover:border-emerald-300 animate-fade-in-up hover-lift">
       {/* Compact Header */}
-      <div className="p-4 border-b border-gray-50">
+      <div className="p-4 border-b border-slate-100/50">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-3">
-            <h3 className="text-lg font-bold text-gray-900 hover:text-green-600 transition-colors duration-200">
+            <h3 className="text-lg font-bold text-slate-900 hover:text-emerald-600 transition-colors duration-200">
               شريط رقم {tape.tape_number}
             </h3>
             {tape.material_rating > 0 && (
@@ -91,7 +91,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
                   <Star
                     key={i}
                     className={`w-3 h-3 transition-all duration-200 ${
-                      i < tape.material_rating ? 'text-amber-400 fill-current' : 'text-gray-300'
+                      i < tape.material_rating ? 'text-amber-500 fill-current' : 'text-slate-300'
                     }`}
                   />
                 ))}
@@ -111,8 +111,8 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
 
         {/* Processing Progress Bar */}
         <div className="flex items-center gap-2 mb-2">
-          <span className="text-xs text-gray-600 min-w-fit">المعالجة:</span>
-          <div className="flex-1 bg-gray-100 rounded-full h-1.5 overflow-hidden">
+          <span className="text-xs text-slate-600 min-w-fit">المعالجة:</span>
+          <div className="flex-1 bg-slate-100 rounded-full h-1.5 overflow-hidden">
             <div
               className={`h-full transition-all duration-500 ${
                 processingStatus.percentage === 100 ? 'bg-emerald-500' :
@@ -122,12 +122,12 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
               style={{ width: `${processingStatus.percentage}%` }}
             />
           </div>
-          <span className="text-xs text-gray-500 min-w-fit">{processingStatus.progress}/{processingStatus.steps}</span>
+          <span className="text-xs text-slate-500 min-w-fit">{processingStatus.progress}/{processingStatus.steps}</span>
         </div>
 
         {/* Main Topic */}
         {tape.main_topic && (
-          <div className="bg-blue-50 border border-blue-100 rounded-md p-2 mb-2">
+          <div className="bg-blue-50/80 border border-blue-200/50 rounded-md p-2 mb-2">
             <div className="flex items-center gap-1 mb-1">
               <Target className="w-3 h-3 text-blue-600" />
               <span className="text-xs font-medium text-blue-700">الموضوع:</span>
@@ -141,30 +141,30 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
       <div className="p-4 space-y-3">
         {/* Key Information Row */}
         <div className="grid grid-cols-3 gap-3 text-xs">
-          <div className="flex items-center gap-1 text-gray-600">
-            <Clock className="w-3 h-3 text-gray-400" />
+          <div className="flex items-center gap-1 text-slate-600">
+            <Clock className="w-3 h-3 text-slate-400" />
             <div>
-              <span className="text-gray-500">الطول:</span>
-              <p className="font-medium text-gray-900">{tape.duration}</p>
+              <span className="text-slate-500">الطول:</span>
+              <p className="font-medium text-slate-900">{tape.duration}</p>
             </div>
           </div>
           
           {tape.duration_after_editing && (
-            <div className="flex items-center gap-1 text-gray-600">
-              <Zap className="w-3 h-3 text-gray-400" />
+            <div className="flex items-center gap-1 text-slate-600">
+              <Zap className="w-3 h-3 text-slate-400" />
               <div>
-                <span className="text-gray-500">محرر:</span>
-                <p className="font-medium text-gray-900">{tape.duration_after_editing}</p>
+                <span className="text-slate-500">محرر:</span>
+                <p className="font-medium text-slate-900">{tape.duration_after_editing}</p>
               </div>
             </div>
           )}
 
           {tape.sequence_relation && (
-            <div className="flex items-center gap-1 text-gray-600">
-              <LinkIcon className="w-3 h-3 text-gray-400" />
+            <div className="flex items-center gap-1 text-slate-600">
+              <LinkIcon className="w-3 h-3 text-slate-400" />
               <div>
-                <span className="text-gray-500">التسلسل:</span>
-                <p className="font-medium text-gray-900 truncate">{tape.sequence_relation}</p>
+                <span className="text-slate-500">التسلسل:</span>
+                <p className="font-medium text-slate-900 truncate">{tape.sequence_relation}</p>
               </div>
             </div>
           )}
@@ -205,20 +205,20 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
         {(tape.study_assignee || tape.editing_assignee) && (
           <div className="grid grid-cols-2 gap-2 text-xs">
             {tape.study_assignee && (
-              <div className="flex items-center gap-1 text-gray-600">
-                <Users className="w-3 h-3 text-gray-400" />
+              <div className="flex items-center gap-1 text-slate-600">
+                <Users className="w-3 h-3 text-slate-400" />
                 <div>
-                  <span className="text-gray-500">دراسة:</span>
-                  <p className="font-medium text-gray-900 truncate">{tape.study_assignee}</p>
+                  <span className="text-slate-500">دراسة:</span>
+                  <p className="font-medium text-slate-900 truncate">{tape.study_assignee}</p>
                 </div>
               </div>
             )}
             {tape.editing_assignee && (
-              <div className="flex items-center gap-1 text-gray-600">
-                <Zap className="w-3 h-3 text-gray-400" />
+              <div className="flex items-center gap-1 text-slate-600">
+                <Zap className="w-3 h-3 text-slate-400" />
                 <div>
-                  <span className="text-gray-500">تحرير:</span>
-                  <p className="font-medium text-gray-900 truncate">{tape.editing_assignee}</p>
+                  <span className="text-slate-500">تحرير:</span>
+                  <p className="font-medium text-slate-900 truncate">{tape.editing_assignee}</p>
                 </div>
               </div>
             )}
@@ -228,7 +228,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
 
 
         {/* Source and Date */}
-        <div className="flex items-center justify-between text-xs text-gray-500 pt-2 border-t border-gray-100">
+        <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
           <div className="flex items-center gap-1">
             {tape.source_location && (
               <>
@@ -245,11 +245,11 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
       </div>
 
       {/* Footer Actions */}
-      <div className="px-4 py-3 bg-gray-50/50 border-t border-gray-100">
+      <div className="px-4 py-3 bg-slate-50/30 border-t border-slate-100/50">
         <div className="flex items-center justify-between">
           <button
             onClick={() => onViewDetails(tape)}
-            className="flex items-center gap-1 text-green-600 hover:text-green-700 font-medium text-xs transition-colors duration-200 hover:bg-green-50 px-2 py-1 rounded"
+            className="flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-medium text-xs transition-all duration-200 hover:bg-emerald-50 px-2 py-1 rounded hover-lift"
           >
             <Eye className="w-3 h-3" />
             عرض التفاصيل
@@ -262,7 +262,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
                 href={tape.source_link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded transition-colors duration-200"
+                className="p-1.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded transition-all duration-200 hover-lift"
                 title="رابط المصدر"
               >
                 <LinkIcon className="w-3 h-3" />
@@ -273,7 +273,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
                 href={tape.ready_link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1.5 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded transition-colors duration-200"
+                className="p-1.5 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded transition-all duration-200 hover-lift"
                 title="رابط الجاهز"
               >
                 <Play className="w-3 h-3" />
@@ -284,7 +284,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
                 href={tape.download_link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-1.5 text-purple-600 hover:text-purple-700 hover:bg-purple-50 rounded transition-colors duration-200"
+                className="p-1.5 text-purple-600 hover:text-purple-700 hover:bg-purple-50 rounded transition-all duration-200 hover-lift"
                 title="تحميل"
               >
                 <Download className="w-3 h-3" />
@@ -295,7 +295,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
             {onEdit && (
               <button
                 onClick={() => onEdit(tape)}
-                className="p-1.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded transition-colors duration-200"
+                className="p-1.5 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded transition-all duration-200 hover-lift"
                 title="تعديل"
               >
                 <Edit className="w-3 h-3" />
@@ -304,7 +304,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
             {onDelete && (
               <button
                 onClick={() => onDelete(tape)}
-                className="p-1.5 text-red-600 hover:text-red-700 hover:bg-red-50 rounded transition-colors duration-200"
+                className="p-1.5 text-red-600 hover:text-red-700 hover:bg-red-50 rounded transition-all duration-200 hover-lift"
                 title="حذف"
               >
                 <Trash2 className="w-3 h-3" />

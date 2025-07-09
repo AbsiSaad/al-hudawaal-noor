@@ -33,7 +33,7 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
   );
 
   return (
-    <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-md border border-gray-200 overflow-hidden hover-lift card-interactive animate-fade-in-up">
+    <div className="glass-effect rounded-xl shadow-md border border-slate-200/50 overflow-hidden hover-lift card-interactive animate-fade-in-up">
       <div className="p-6 hover-slide">
         <div className="flex items-center justify-between mb-4 animate-slide-in-right">
           <h3 className="text-lg font-semibold gradient-text flex items-center gap-2">
@@ -61,27 +61,27 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
 
         <div className="space-y-4 animate-fade-in">
           <div className="relative animate-slide-in-left">
-            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400 animate-pulse-soft" />
+            <Search className="absolute left-3 top-3 w-4 h-4 text-slate-400 animate-pulse-soft" />
             <input
               type="text"
               placeholder="البحث في النصوص والعناوين..."
               value={filters.search_text || ''}
               onChange={(e) => handleFilterChange('search_text', e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 hover-glow"
+              className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-300 hover-glow"
             />
           </div>
 
           {isExpanded && (
-            <div className="space-y-4 pt-4 border-t border-gray-200 animate-fade-in-up">
+            <div className="space-y-4 pt-4 border-t border-slate-200 animate-fade-in-up">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 stagger-animation">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2 animate-slide-in-right">
+                  <label className="block text-sm font-medium text-slate-700 mb-2 animate-slide-in-right">
                     التصنيف
                   </label>
                   <select
                     value={filters.category || ''}
                     onChange={(e) => handleFilterChange('category', e.target.value as Category)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 hover-glow"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all duration-300 hover-glow"
                   >
                     <option value="">جميع التصنيفات</option>
                     {Object.values(Category).map(cat => (
@@ -91,13 +91,13 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-slate-700 mb-2">
                     جودة الصوت
                   </label>
                   <select
                     value={filters.audio_quality || ''}
                     onChange={(e) => handleFilterChange('audio_quality', e.target.value as AudioQuality)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
                   >
                     <option value="">جميع الجودات</option>
                     {Object.values(AudioQuality).map(quality => (
@@ -190,7 +190,7 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2 animate-slide-in-right">
+                <label className="block text-sm font-medium text-slate-700 mb-2 animate-slide-in-right">
                   التقسيم الموضوعي للمادة
                 </label>
                 <div className="flex flex-wrap gap-2 stagger-animation">
@@ -200,8 +200,8 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
                       onClick={() => handleTagToggle(classification, 'material_classification')}
                       className={`px-3 py-1 rounded-full text-sm transition-all duration-300 hover-scale ${
                         filters.material_classification?.includes(classification)
-                          ? 'bg-green-100 text-green-700 border border-green-300 animate-glow'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          ? 'bg-emerald-100 text-emerald-700 border border-emerald-300 animate-glow'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
                       {classification}
@@ -211,7 +211,7 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2 animate-slide-in-right">
+                <label className="block text-sm font-medium text-slate-700 mb-2 animate-slide-in-right">
                   أنواع الأسئلة
                 </label>
                 <div className="flex flex-wrap gap-2 stagger-animation">
@@ -221,8 +221,8 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
                       onClick={() => handleTagToggle(type, 'question_types')}
                       className={`px-3 py-1 rounded-full text-sm transition-all duration-300 hover-scale ${
                         filters.question_types?.includes(type)
-                          ? 'bg-green-100 text-green-700 border border-green-300 animate-glow'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          ? 'bg-emerald-100 text-emerald-700 border border-emerald-300 animate-glow'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
                       {type}
@@ -232,7 +232,7 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2 animate-slide-in-right">
+                <label className="block text-sm font-medium text-slate-700 mb-2 animate-slide-in-right">
                   التصنيف الموضوعي
                 </label>
                 <div className="flex flex-wrap gap-2 stagger-animation">
@@ -242,8 +242,8 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
                       onClick={() => handleTagToggle(subject, 'subject_classification')}
                       className={`px-3 py-1 rounded-full text-sm transition-all duration-300 hover-scale ${
                         filters.subject_classification?.includes(subject)
-                          ? 'bg-green-100 text-green-700 border border-green-300 animate-glow'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                          ? 'bg-emerald-100 text-emerald-700 border border-emerald-300 animate-glow'
+                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
                       {subject}

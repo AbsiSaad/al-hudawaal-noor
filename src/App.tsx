@@ -145,15 +145,15 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen gradient-bg flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-emerald-50 flex items-center justify-center">
         <div className="text-center animate-fade-in-up">
           <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-green-200 mx-auto mb-4"></div>
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-green-600 border-t-transparent absolute top-0 left-1/2 transform -translate-x-1/2"></div>
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-emerald-200 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-emerald-600 border-t-transparent absolute top-0 left-1/2 transform -translate-x-1/2"></div>
           </div>
           <div className="animate-pulse-soft">
-            <BookOpen className="w-8 h-8 text-green-600 mx-auto mb-2 animate-float" />
-            <p className="text-gray-700 font-medium">جاري تحميل أرشيف الهدى والنور</p>
+            <BookOpen className="w-8 h-8 text-emerald-600 mx-auto mb-2 animate-float" />
+            <p className="text-slate-700 font-medium">جاري تحميل أرشيف الهدى والنور</p>
             <p className="text-gray-500 text-sm mt-1 loading-dots">يرجى الانتظار</p>
           </div>
         </div>
@@ -163,14 +163,14 @@ function App() {
 
   if (error) {
     return (
-      <div className="min-h-screen gradient-bg flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-red-50 via-orange-50 to-yellow-50 flex items-center justify-center">
         <div className="text-center animate-bounce-in">
           <div className="text-red-600 text-6xl mb-4 animate-wiggle">⚠️</div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2 animate-fade-in-up">خطأ في الاتصال</h2>
-          <p className="text-gray-600 mb-4 animate-fade-in-up">{error}</p>
+          <h2 className="text-2xl font-bold text-slate-900 mb-2 animate-fade-in-up">خطأ في الاتصال</h2>
+          <p className="text-slate-600 mb-4 animate-fade-in-up">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="btn-primary px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-300 hover-lift animate-fade-in-up"
+            className="btn-primary px-6 py-3 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-all duration-300 hover-lift animate-fade-in-up shadow-emerald"
           >
             إعادة المحاولة
           </button>
@@ -180,11 +180,11 @@ function App() {
   }
 
   return (
-    <div className={`min-h-screen gradient-bg transition-all duration-1000 ${isLoaded ? 'animate-fade-in' : ''}`} dir="rtl">
+    <div className={`min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/30 to-emerald-50/50 transition-all duration-1000 ${isLoaded ? 'animate-fade-in' : ''}`} dir="rtl">
       {/* Notification */}
       {notification && (
         <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg notification-enter hover-lift ${
-          notification.type === 'success' ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-red-100 text-red-700 border border-red-200'
+          notification.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-emerald' : 'bg-red-50 text-red-700 border border-red-200 shadow-orange'
         }`}>
           <div className="flex items-center gap-2">
             {notification.type === 'success' ? (
@@ -198,16 +198,16 @@ function App() {
       )}
 
       {/* Header */}
-      <header className="bg-white/80 backdrop-blur-md shadow-sm border-b border-gray-200 animate-slide-in-left">
+      <header className="glass-effect shadow-sm border-b border-slate-200/50 animate-slide-in-left">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3 animate-fade-in-up">
-              <div className="p-2 bg-green-100 rounded-lg hover-rotate animate-glow">
-                <BookOpen className="w-6 h-6 text-green-600 animate-pulse-soft" />
+              <div className="p-2 bg-emerald-100 rounded-lg hover-rotate animate-glow">
+                <BookOpen className="w-6 h-6 text-emerald-600 animate-pulse-soft" />
               </div>
               <div>
                 <h1 className="text-xl font-bold gradient-text">أرشيف الهدى والنور</h1>
-                <p className="text-sm text-gray-600 animate-fade-in">للشيخ محمد ناصر الدين الألباني</p>
+                <p className="text-sm text-slate-600 animate-fade-in">للشيخ محمد ناصر الدين الألباني</p>
               </div>
             </div>
             
@@ -215,14 +215,14 @@ function App() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleExport('pdf')}
-                  className="px-4 py-2 text-sm text-gray-700 bg-white/80 backdrop-blur-sm rounded-lg hover:bg-gray-50 transition-colors duration-200 flex items-center gap-2 border border-gray-200 shadow-sm"
+                  className="px-4 py-2 text-sm text-slate-700 bg-white/90 backdrop-blur-sm rounded-lg hover:bg-red-50 hover:text-red-600 transition-all duration-200 flex items-center gap-2 border border-slate-200 shadow-sm hover-lift"
                 >
                   <Download className="w-4 h-4" />
                   تصدير PDF
                 </button>
                 <button
                   onClick={() => handleExport('excel')}
-                  className="px-4 py-2 text-sm text-gray-700 bg-white/80 backdrop-blur-sm rounded-lg hover:bg-gray-50 transition-colors duration-200 flex items-center gap-2 border border-gray-200 shadow-sm"
+                  className="px-4 py-2 text-sm text-slate-700 bg-white/90 backdrop-blur-sm rounded-lg hover:bg-emerald-50 hover:text-emerald-600 transition-all duration-200 flex items-center gap-2 border border-slate-200 shadow-sm hover-lift"
                 >
                   <Download className="w-4 h-4" />
                   تصدير Excel
@@ -231,7 +231,7 @@ function App() {
               
               <button
                 onClick={() => setShowTapeForm(true)}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center gap-2 shadow-md"
+                className="px-4 py-2 bg-emerald-gradient text-white rounded-lg hover:shadow-emerald transition-all duration-200 flex items-center gap-2 shadow-md hover-lift"
               >
                 <Plus className="w-4 h-4" />
                 إضافة شريط
@@ -252,15 +252,19 @@ function App() {
                   onClick={() => setCurrentView(item.id as View)}
                   className={`sidebar-item w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-300 hover-lift ${
                     currentView === item.id
-                      ? 'bg-green-100 text-green-700 border border-green-200 active animate-glow'
-                      : 'text-gray-700 hover:bg-gray-100 hover-glow'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 active animate-glow shadow-emerald'
+                      : 'text-slate-700 hover:bg-white/70 hover-glow glass-effect'
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <item.icon className={`w-5 h-5 ${currentView === item.id ? 'animate-pulse-soft' : ''}`} />
                     <span className="font-medium">{item.label}</span>
                   </div>
-                  <span className="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded-full animate-scale-in hover-scale">
+                  <span className={`text-xs px-2 py-1 rounded-full animate-scale-in hover-scale ${
+                    currentView === item.id 
+                      ? 'bg-emerald-200 text-emerald-800' 
+                      : 'bg-slate-200 text-slate-700'
+                  }`}>
                     {item.count}
                   </span>
                 </button>
@@ -299,8 +303,8 @@ function App() {
                 
                 {filteredTapes.length === 0 && (
                   <div className="text-center py-12 animate-bounce-in">
-                    <Archive className="w-12 h-12 text-gray-400 mx-auto mb-4 animate-float" />
-                    <p className="text-gray-600 animate-fade-in-up">لا توجد أشرطة تطابق معايير البحث</p>
+                    <Archive className="w-12 h-12 text-slate-400 mx-auto mb-4 animate-float" />
+                    <p className="text-slate-600 animate-fade-in-up">لا توجد أشرطة تطابق معايير البحث</p>
                   </div>
                 )}
               </div>
@@ -310,7 +314,7 @@ function App() {
               <div className="space-y-6 animate-fade-in-up">
                 <div className="flex items-center justify-between animate-slide-in-right">
                   <h2 className="text-2xl font-bold gradient-text">جميع الأشرطة</h2>
-                  <p className="text-gray-600 animate-scale-in">{tapes.length} شريط</p>
+                  <p className="text-slate-600 animate-scale-in">{tapes.length} شريط</p>
                 </div>
                 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 stagger-animation">

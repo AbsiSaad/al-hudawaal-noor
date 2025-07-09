@@ -345,7 +345,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       )}
 
       {/* Time Range Filter */}
-      <div className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive animate-slide-in-right">
+      <div className="glass-effect p-4 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-slide-in-right">
         <div className="flex items-center justify-between animate-fade-in mb-4">
           <h3 className="text-lg font-semibold gradient-text">فترة التحليل</h3>
           <div className="flex gap-2 stagger-animation">
@@ -360,8 +360,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
                 onClick={() => setSelectedTimeRange(key as any)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 hover-lift ${
                   selectedTimeRange === key
-                    ? 'bg-green-600 text-white animate-glow'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover-scale'
+                    ? 'bg-emerald-gradient text-white animate-glow shadow-emerald'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover-scale'
                 }`}
               >
                 {label}
@@ -373,22 +373,22 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
 
       {/* Main Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation">
-        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
           <div className="flex items-center justify-between animate-fade-in">
             <div>
-              <p className="text-sm font-medium text-gray-600 animate-slide-in-right">إجمالي الأشرطة</p>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">إجمالي الأشرطة</p>
               <p className="text-3xl font-bold gradient-text animate-scale-in">{analytics.totalTapes}</p>
             </div>
-            <div className="p-3 bg-green-100 rounded-full hover-rotate animate-bounce-in">
-              <BarChart3 className="w-6 h-6 text-green-600 animate-pulse-soft" />
+            <div className="p-3 bg-emerald-100 rounded-full hover-rotate animate-bounce-in">
+              <BarChart3 className="w-6 h-6 text-emerald-600 animate-pulse-soft" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
           <div className="flex items-center justify-between animate-fade-in">
             <div>
-              <p className="text-sm font-medium text-gray-600 animate-slide-in-right">إجمالي الوقت</p>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">إجمالي الوقت</p>
               <p className="text-2xl font-bold gradient-text animate-scale-in">{analytics.totalDuration}</p>
             </div>
             <div className="p-3 bg-blue-100 rounded-full hover-rotate animate-bounce-in">
@@ -397,10 +397,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
           </div>
         </div>
 
-        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
           <div className="flex items-center justify-between animate-fade-in">
             <div>
-              <p className="text-sm font-medium text-gray-600 animate-slide-in-right">متوسط الطول</p>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">متوسط الطول</p>
               <p className="text-2xl font-bold gradient-text animate-scale-in">{analytics.averageDuration}</p>
             </div>
             <div className="p-3 bg-purple-100 rounded-full hover-rotate animate-bounce-in">
@@ -409,10 +409,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
           </div>
         </div>
 
-        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
           <div className="flex items-center justify-between animate-fade-in">
             <div>
-              <p className="text-sm font-medium text-gray-600 animate-slide-in-right">متوسط التقييم</p>
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">متوسط التقييم</p>
               <p className="text-3xl font-bold gradient-text animate-scale-in">
                 {(analytics.ratingDistribution.reduce((sum, item) => sum + (item.rating * item.count), 0) / 
                   analytics.ratingDistribution.reduce((sum, item) => sum + item.count, 0) || 0).toFixed(1)}
@@ -427,17 +427,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
 
       {/* Processing Stats */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation">
-        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
           <div className="flex items-center justify-between animate-fade-in">
             <div>
-              <p className="text-sm font-medium text-gray-600 animate-slide-in-right">مدروسة</p>
-              <p className="text-2xl font-bold text-green-600 animate-scale-in">{analytics.processingStats.withStudyDuration}</p>
-              <p className="text-xs text-gray-500 animate-fade-in">
+              <p className="text-sm font-medium text-slate-600 animate-slide-in-right">مدروسة</p>
+              <p className="text-2xl font-bold text-emerald-600 animate-scale-in">{analytics.processingStats.withStudyDuration}</p>
+              <p className="text-xs text-slate-500 animate-fade-in">
                 {((analytics.processingStats.withStudyDuration / analytics.totalTapes) * 100).toFixed(1)}%
               </p>
             </div>
-            <div className="p-3 bg-green-100 rounded-full hover-rotate animate-bounce-in">
-              <FileText className="w-6 h-6 text-green-600 animate-pulse-soft" />
+            <div className="p-3 bg-emerald-100 rounded-full hover-rotate animate-bounce-in">
+              <FileText className="w-6 h-6 text-emerald-600 animate-pulse-soft" />
             </div>
           </div>
         </div>
@@ -491,7 +491,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-animation">
         {/* Category Distribution */}
-        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
           <h3 className="text-lg font-semibold gradient-text mb-4 flex items-center gap-2 animate-slide-in-right">
             <PieChart className="w-5 h-5 animate-pulse-soft" />
             توزيع التصنيفات
@@ -500,15 +500,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
             {analytics.categoryStats.map(({ category, count, percentage, duration }) => (
               <div key={category} className="space-y-2 animate-fade-in-up">
                 <div className="flex items-center justify-between hover-scale transition-all duration-300">
-                  <span className="text-sm font-medium text-gray-700">{category}</span>
+                  <span className="text-sm font-medium text-slate-700">{category}</span>
                   <div className="text-right">
-                    <span className="text-sm text-gray-600">{count} ({percentage}%)</span>
-                    <p className="text-xs text-gray-500">{duration}</p>
+                    <span className="text-sm text-slate-600">{count} ({percentage}%)</span>
+                    <p className="text-xs text-slate-500">{duration}</p>
                   </div>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2 progress-bar">
+                <div className="w-full bg-slate-200 rounded-full h-2 progress-bar">
                   <div
-                    className="bg-green-600 h-2 rounded-full transition-all duration-1000"
+                    className="bg-emerald-600 h-2 rounded-full transition-all duration-1000"
                     style={{ width: `${percentage}%` }}
                   />
                 </div>
@@ -553,17 +553,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
         </div>
         
         {/* Export buttons for dashboard */}
-        <div className="flex items-center justify-center gap-3 pt-4 border-t border-gray-200">
+        <div className="flex items-center justify-center gap-3 pt-4 border-t border-slate-200">
           <button
             onClick={() => handleExportDashboard('pdf')}
-            className="px-4 py-2 text-sm text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors duration-200 flex items-center gap-2 shadow-md hover-lift"
+            className="px-4 py-2 text-sm text-white bg-rose-gradient rounded-lg hover:shadow-orange transition-all duration-200 flex items-center gap-2 shadow-md hover-lift"
           >
             <FileDown className="w-4 h-4" />
             تصدير التحليلات PDF
           </button>
           <button
             onClick={() => handleExportDashboard('excel')}
-            className="px-4 py-2 text-sm text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center gap-2 shadow-md hover-lift"
+            className="px-4 py-2 text-sm text-white bg-emerald-gradient rounded-lg hover:shadow-emerald transition-all duration-200 flex items-center gap-2 shadow-md hover-lift"
           >
             <FileDown className="w-4 h-4" />
             تصدير التحليلات Excel
