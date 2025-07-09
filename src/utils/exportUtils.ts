@@ -29,14 +29,48 @@ const formatDate = (dateString: string): string => {
 const calculateStatistics = (tapes: Tape[]) => {
   const totalTapes = tapes.length;
   const totalDuration = tapes.reduce((total, tape) => {
-    const [hours, minutes, seconds] = tape.duration.split(':').map(Number);
-    return total + hours * 3600 + minutes * 60 + (seconds || 0);
+    try {
+      const parts = tape.duration.split(':').map(Number);
+      if (parts.length === 2) {
+        // Format HH:MM
+        const [hours, minutes] = parts;
+        return total + (hours * 3600) + (minutes * 60);
+      } else if (parts.length === 3) {
+        // Format HH:MM:SS
+        const [hours, minutes, seconds] = parts;
+        return total + (hours * 3600) + (minutes * 60) + (seconds || 0);
+      }
+      return total;
+    } catch (error) {
+      console.warn(`Invalid duration format: ${tape.duration}`);
+      return total;
+    }
   }, 0);
 
   const categoryStats = tapes.reduce((acc, tape) => {
-    acc[tape.category] = (acc[tape.category] || 0) + 1;
+    if (!acc[tape.category]) {
+      acc[tape.category] = { count: 0, duration: 0 };
+    }
+    
+    acc[tape.category].count++;
+    
+    try {
+      const parts = tape.duration.split(':').map(Number);
+      if (parts.length === 2) {
+        // Format HH:MM
+        const [hours, minutes] = parts;
+        acc[tape.category].duration += (hours * 3600) + (minutes * 60);
+      } else if (parts.length === 3) {
+        // Format HH:MM:SS
+        const [hours, minutes, seconds] = parts;
+        acc[tape.category].duration += (hours * 3600) + (minutes * 60) + (seconds || 0);
+      }
+    } catch (error) {
+      console.warn(`Invalid duration format: ${tape.duration}`);
+    }
+    
     return acc;
-  }, {} as Record<string, number>);
+  }, {} as Record<string, { count: number; duration: number }>);
 
   const qualityStats = tapes.reduce((acc, tape) => {
     acc[tape.audio_quality] = (acc[tape.audio_quality] || 0) + 1;
@@ -71,6 +105,7 @@ const calculateStatistics = (tapes: Tape[]) => {
 
 // Helper function to format duration
 const formatDuration = (seconds: number): string => {
+  if (isNaN(seconds) || seconds < 0) return '00:00:00';
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   const secs = Math.floor(seconds % 60);
