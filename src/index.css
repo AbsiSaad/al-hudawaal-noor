@@ -784,16 +784,33 @@ input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus 
 
 /* User menu specific z-index fix */
 .user-menu-dropdown {
-  z-index: 99999 !important;
+  z-index: 999999 !important;
   position: fixed !important;
   backdrop-filter: blur(20px) !important;
   -webkit-backdrop-filter: blur(20px) !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
 }
 
 /* Enhanced backdrop blur for user menu */
 .user-menu-backdrop {
+  z-index: 999998 !important;
   backdrop-filter: blur(8px) !important;
   -webkit-backdrop-filter: blur(8px) !important;
+}
+
+/* Ensure dashboard cards don't interfere */
+.dashboard-card {
+  position: relative;
+  z-index: 1;
+}
+
+/* Override any conflicting z-index values */
+.card-interactive {
+  z-index: auto !important;
+}
+
+.glass-effect {
+  z-index: auto !important;
 }
 
 /* Dark mode support */

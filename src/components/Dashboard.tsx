@@ -520,7 +520,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-animation animate-fade-in-up">
         {/* Category Distribution */}
-        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive dashboard-card">
           <h3 className="text-lg font-semibold gradient-text mb-4 flex items-center gap-2 animate-slide-in-right">
             <PieChart className="w-5 h-5 animate-pulse-soft" />
             توزيع التصنيفات
@@ -647,7 +647,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       {/* Team Performance */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Study Assignees */}
-        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up">
           <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
             <Users className="w-5 h-5 animate-pulse-soft text-blue-500" />
             أداء فريق الدراسة
@@ -678,7 +678,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
         </div>
 
         {/* Editing Assignees */}
-        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up">
           <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
             <Zap className="w-5 h-5 animate-pulse-soft text-purple-500" />
             أداء فريق التحرير
@@ -710,7 +710,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Rating Distribution */}
-      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up">
         <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
           <Award className="w-5 h-5 animate-pulse-soft text-amber-500" />
           توزيع تقييمات المواد
@@ -739,7 +739,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       {/* Top Content Areas */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-animation animate-fade-in-up">
         {/* Top Question Types */}
-        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up">
           <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
             <Tag className="w-5 h-5 animate-pulse-soft text-green-500" />
             أكثر أنواع الأسئلة شيوعاً
@@ -761,7 +761,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
         </div>
 
         {/* Top Subjects */}
-        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+        <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up">
           <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
             <FileText className="w-5 h-5 animate-pulse-soft text-blue-500" />
             أكثر المواضيع شيوعاً
@@ -784,7 +784,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Material Classifications */}
-      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up">
         <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
           <Target className="w-5 h-5 animate-pulse-soft text-purple-500" />
           التقسيم الموضوعي للمواد
@@ -806,7 +806,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Monthly Activity */}
-      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up">
         <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
           <Calendar className="w-5 h-5 animate-pulse-soft text-indigo-500" />
           النشاط الشهري
@@ -828,7 +828,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Performance Overview Chart */}
-      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive animate-fade-in-up">
+      <div className="glass-effect p-6 rounded-xl shadow-md border border-slate-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up">
         <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
           <TrendingUp className="w-5 h-5 animate-pulse-soft text-emerald-500" />
           نظرة عامة على الأداء

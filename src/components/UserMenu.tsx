@@ -89,10 +89,11 @@ export const UserMenu: React.FC = () => {
           
           {/* Dropdown Menu */}
           <div 
-            className="fixed w-80 glass-effect rounded-2xl shadow-2xl border border-slate-200/50 overflow-hidden z-[99999] animate-bounce-in user-menu-dropdown backdrop-blur-xl"
+            className="fixed w-80 glass-effect rounded-2xl shadow-2xl border border-slate-200/50 overflow-hidden animate-bounce-in user-menu-dropdown backdrop-blur-xl"
             style={{
               top: `${dropdownPosition.top}px`,
-              left: `${dropdownPosition.left}px`
+              left: `${dropdownPosition.left}px`,
+              zIndex: 999999
             }}
           >
             {/* User Info Header */}
