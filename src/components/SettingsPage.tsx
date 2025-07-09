@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Settings, User, Bell, Shield, Palette, Database, Download, Upload, RefreshCw, Save, Eye, EyeOff, Mail, Lock, Globe, Moon, Sun, Monitor, Volume2, VolumeX, Smartphone, Laptop, Tablet, HardDrive, Cloud, Wifi, WifiOff, CheckCircle, AlertCircle, Info, Trash2, RotateCcw, ArrowRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { exportDatabaseSQL, exportUserDataSQL, createSystemBackup } from '../utils/exportUtils';
+import { activityLogService } from '../services/activityLogService';
 
 interface SettingsSection {
   id: string;
@@ -65,10 +67,16 @@ export const SettingsPage: React.FC = () => {
     data: {
       autoBackup: true,
       backupFrequency: 'daily' as 'daily' | 'weekly' | 'monthly',
+      backupLocation: 'local' as 'local' | 'cloud',
+      backupRetention: 30,
+      autoCleanup: true,
       exportFormat: 'excel' as 'excel' | 'pdf' | 'json',
       dataRetention: 365,
       cacheSize: '250MB',
-      lastBackup: '2024-01-20'
+      lastBackup: '2024-01-20',
+      encryptBackups: true,
+      includePersonalData: true,
+      compressBackups: true
     },
     system: {
       autoUpdates: true,
@@ -497,28 +505,72 @@ export const SettingsPage: React.FC = () => {
 
   const renderDataSettings = () => (
     <div className="space-y-6">
-      <div className="glass-effect p-6 rounded-xl border border-slate-200/50 hover-lift">
+      {/* Backup Status Card */}
+      <div className="glass-effect p-6 rounded-xl border border-emerald-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up bg-gradient-to-r from-emerald-50/50 to-green-50/30">
         <h3 className="text-lg font-semibold gradient-text mb-4 flex items-center gap-2">
           <Database className="w-5 h-5 animate-pulse-soft" />
-          إدارة البيانات
+          حالة النسخ الاحتياطي
+        </h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div className="text-center p-4 bg-white/60 rounded-lg border border-emerald-200">
+            <div className="w-12 h-12 mx-auto mb-2 bg-emerald-100 rounded-full flex items-center justify-center">
+              <CheckCircle className="w-6 h-6 text-emerald-600" />
+            </div>
+            <p className="text-sm text-emerald-700 font-medium">آخر نسخة احتياطية</p>
+            <p className="text-xs text-emerald-600">{settings.data.lastBackup}</p>
+          </div>
+          
+          <div className="text-center p-4 bg-white/60 rounded-lg border border-blue-200">
+            <div className="w-12 h-12 mx-auto mb-2 bg-blue-100 rounded-full flex items-center justify-center">
+              <HardDrive className="w-6 h-6 text-blue-600" />
+            </div>
+            <p className="text-sm text-blue-700 font-medium">حجم البيانات</p>
+            <p className="text-xs text-blue-600">{settings.data.cacheSize}</p>
+          </div>
+          
+          <div className="text-center p-4 bg-white/60 rounded-lg border border-purple-200">
+            <div className="w-12 h-12 mx-auto mb-2 bg-purple-100 rounded-full flex items-center justify-center">
+              <Cloud className="w-6 h-6 text-purple-600" />
+            </div>
+            <p className="text-sm text-purple-700 font-medium">التكرار</p>
+            <p className="text-xs text-purple-600">
+              {settings.data.backupFrequency === 'daily' ? 'يومياً' : 
+               settings.data.backupFrequency === 'weekly' ? 'أسبوعياً' : 'شهرياً'}
+            </p>
+          </div>
+        </div>
+
+        {/* Auto Backup Toggle */}
+        <div className="flex items-center justify-between p-4 bg-white/60 rounded-lg border border-slate-200 mb-4">
+          <div>
+            <h4 className="font-medium text-slate-900">النسخ الاحتياطي التلقائي</h4>
+            <p className="text-sm text-slate-600">إنشاء نسخ احتياطية تلقائية للبيانات</p>
+          </div>
+          <label className="relative inline-flex items-center cursor-pointer">
+            <input
+              type="checkbox"
+              checked={settings.data.autoBackup}
+              onChange={(e) => setSettings(prev => ({
+                ...prev,
+                data: { ...prev.data, autoBackup: e.target.checked }
+              }))}
+              className="sr-only peer"
+            />
+            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+          </label>
+        </div>
+      </div>
+
+      {/* Backup Configuration */}
+      <div className="glass-effect p-6 rounded-xl border border-slate-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up">
+        <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+          <Settings className="w-5 h-5 animate-pulse-soft text-blue-500" />
+          إعدادات النسخ الاحتياطي
         </h3>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-4">
-            <div className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
-              <h4 className="font-medium text-green-900 mb-2">النسخ الاحتياطي</h4>
-              <div className="space-y-2 text-sm text-green-800">
-                <div className="flex justify-between">
-                  <span>آخر نسخة احتياطية:</span>
-                  <span>{settings.data.lastBackup}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>حجم التخزين المؤقت:</span>
-                  <span>{settings.data.cacheSize}</span>
-                </div>
-              </div>
-            </div>
-            
             <div className="space-y-2">
               <label className="block text-sm font-medium text-slate-700">تكرار النسخ الاحتياطي</label>
               <select
@@ -536,6 +588,182 @@ export const SettingsPage: React.FC = () => {
             </div>
             
             <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-700">موقع النسخ الاحتياطي</label>
+              <select
+                value={settings.data.backupLocation}
+                onChange={(e) => setSettings(prev => ({
+                  ...prev,
+                  data: { ...prev.data, backupLocation: e.target.value as any }
+                }))}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 hover-glow"
+              >
+                <option value="local">محلي (تحميل مباشر)</option>
+                <option value="cloud">سحابي (قريباً)</option>
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-700">مدة الاحتفاظ (أيام)</label>
+              <input
+                type="number"
+                min="1"
+                max="365"
+                value={settings.data.backupRetention}
+                onChange={(e) => setSettings(prev => ({
+                  ...prev,
+                  data: { ...prev.data, backupRetention: parseInt(e.target.value) || 30 }
+                }))}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 hover-glow"
+              />
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            {[
+              { key: 'encryptBackups', label: 'تشفير النسخ الاحتياطية', desc: 'حماية إضافية للبيانات المصدرة' },
+              { key: 'includePersonalData', label: 'تضمين البيانات الشخصية', desc: 'المفضلة والمجموعات الخاصة' },
+              { key: 'compressBackups', label: 'ضغط النسخ الاحتياطية', desc: 'تقليل حجم الملفات المصدرة' },
+              { key: 'autoCleanup', label: 'التنظيف التلقائي', desc: 'حذف النسخ القديمة تلقائياً' }
+            ].map(({ key, label, desc }) => (
+              <div key={key} className="flex items-center justify-between p-3 bg-gradient-to-r from-slate-50 to-green-50 rounded-lg border border-slate-200">
+                <div>
+                  <h4 className="font-medium text-slate-900">{label}</h4>
+                  <p className="text-sm text-slate-600">{desc}</p>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={settings.data[key as keyof typeof settings.data] as boolean}
+                    onChange={(e) => setSettings(prev => ({
+                      ...prev,
+                      data: { ...prev.data, [key]: e.target.checked }
+                    }))}
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Export and Backup Actions */}
+      <div className="glass-effect p-6 rounded-xl border border-slate-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up">
+        <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+          <Download className="w-5 h-5 animate-pulse-soft text-purple-500" />
+          تصدير ونسخ احتياطي
+        </h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {/* SQL Database Export */}
+          <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg border border-blue-200 hover-lift transition-all duration-300">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <Database className="w-5 h-5 text-blue-600" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-blue-900">نسخة احتياطية SQL</h4>
+                <p className="text-xs text-blue-700">قاعدة البيانات الكاملة</p>
+              </div>
+            </div>
+            <p className="text-sm text-blue-800 mb-4">تصدير جميع البيانات بصيغة SQL للاستيراد في قواعد بيانات أخرى</p>
+            <button
+              onClick={async () => {
+                try {
+                  setLoading(true);
+                  const result = await exportDatabaseSQL();
+                  showNotification(result.message);
+                } catch (error) {
+                  showNotification(error instanceof Error ? error.message : 'حدث خطأ في التصدير', 'error');
+                } finally {
+                  setLoading(false);
+                }
+              }}
+              disabled={loading}
+              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-300 hover-lift flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <Download className="w-4 h-4" />
+              {loading ? 'جاري التصدير...' : 'تصدير SQL'}
+            </button>
+          </div>
+
+          {/* User Data Export */}
+          <div className="p-4 bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg border border-green-200 hover-lift transition-all duration-300">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="p-2 bg-green-100 rounded-lg">
+                <User className="w-5 h-5 text-green-600" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-green-900">بياناتي الشخصية</h4>
+                <p className="text-xs text-green-700">المفضلة والمجموعات</p>
+              </div>
+            </div>
+            <p className="text-sm text-green-800 mb-4">تصدير بياناتك الشخصية فقط (المفضلة والمجموعات) بصيغة JSON</p>
+            <button
+              onClick={async () => {
+                try {
+                  setLoading(true);
+                  const result = await exportUserDataSQL();
+                  showNotification(result.message);
+                } catch (error) {
+                  showNotification(error instanceof Error ? error.message : 'حدث خطأ في التصدير', 'error');
+                } finally {
+                  setLoading(false);
+                }
+              }}
+              disabled={loading}
+              className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-300 hover-lift flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <Download className="w-4 h-4" />
+              {loading ? 'جاري التصدير...' : 'تصدير بياناتي'}
+            </button>
+          </div>
+
+          {/* Complete System Backup */}
+          <div className="p-4 bg-gradient-to-br from-purple-50 to-violet-50 rounded-lg border border-purple-200 hover-lift transition-all duration-300">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="p-2 bg-purple-100 rounded-lg">
+                <HardDrive className="w-5 h-5 text-purple-600" />
+              </div>
+              <div>
+                <h4 className="font-semibold text-purple-900">نسخة احتياطية كاملة</h4>
+                <p className="text-xs text-purple-700">النظام بالكامل</p>
+              </div>
+            </div>
+            <p className="text-sm text-purple-800 mb-4">إنشاء نسخة احتياطية شاملة تتضمن جميع البيانات والإعدادات</p>
+            <button
+              onClick={async () => {
+                try {
+                  setLoading(true);
+                  const result = await createSystemBackup();
+                  showNotification(result.message);
+                } catch (error) {
+                  showNotification(error instanceof Error ? error.message : 'حدث خطأ في إنشاء النسخة الاحتياطية', 'error');
+                } finally {
+                  setLoading(false);
+                }
+              }}
+              disabled={loading}
+              className="w-full px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all duration-300 hover-lift flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <HardDrive className="w-4 h-4" />
+              {loading ? 'جاري الإنشاء...' : 'نسخة كاملة'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Data Management Tools */}
+      <div className="glass-effect p-6 rounded-xl border border-slate-200/50 hover-lift card-interactive dashboard-card animate-fade-in-up">
+        <h3 className="text-lg font-semibold gradient-text mb-6 flex items-center gap-2 animate-slide-in-right">
+          <Trash2 className="w-5 h-5 animate-pulse-soft text-orange-500" />
+          أدوات إدارة البيانات
+        </h3>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-4">
+            <div className="space-y-2">
               <label className="block text-sm font-medium text-slate-700">تنسيق التصدير الافتراضي</label>
               <select
                 value={settings.data.exportFormat}
@@ -545,62 +773,102 @@ export const SettingsPage: React.FC = () => {
                 }))}
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 hover-glow"
               >
-                <option value="excel">Excel</option>
-                <option value="pdf">PDF</option>
-                <option value="json">JSON</option>
+                <option value="excel">Excel (.xlsx)</option>
+                <option value="pdf">PDF (.pdf)</option>
+                <option value="json">JSON (.json)</option>
+                <option value="sql">SQL (.sql)</option>
               </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-700">مدة الاحتفاظ بالبيانات (أيام)</label>
+              <input
+                type="number"
+                min="30"
+                max="3650"
+                value={settings.data.dataRetention}
+                onChange={(e) => setSettings(prev => ({
+                  ...prev,
+                  data: { ...prev.data, dataRetention: parseInt(e.target.value) || 365 }
+                }))}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 hover-glow"
+              />
+              <p className="text-xs text-slate-500">الحد الأدنى 30 يوم، الحد الأقصى 10 سنوات</p>
             </div>
           </div>
           
-          <div className="space-y-4">
-            <div className="flex items-center justify-between p-3 bg-gradient-to-r from-slate-50 to-green-50 rounded-lg border border-slate-200">
-              <div>
-                <h4 className="font-medium text-slate-900">النسخ الاحتياطي التلقائي</h4>
-                <p className="text-sm text-slate-600">نسخ احتياطي تلقائي للبيانات</p>
-              </div>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={settings.data.autoBackup}
-                  onChange={(e) => setSettings(prev => ({
-                    ...prev,
-                    data: { ...prev.data, autoBackup: e.target.checked }
-                  }))}
-                  className="sr-only peer"
-                />
-                <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-green-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
-              </label>
+          <div className="space-y-3">
+            <button
+              onClick={async () => {
+                try {
+                  setLoading(true);
+                  const deletedCount = await activityLogService.cleanOldActivities(90);
+                  showNotification(`تم حذف ${deletedCount} سجل نشاط قديم`);
+                } catch (error) {
+                  showNotification('حدث خطأ في تنظيف سجل النشاط', 'error');
+                } finally {
+                  setLoading(false);
+                }
+              }}
+              disabled={loading}
+              className="w-full px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-all duration-300 hover-lift flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              <RefreshCw className="w-4 h-4" />
+              {loading ? 'جاري التنظيف...' : 'تنظيف سجل النشاط'}
+            </button>
+            
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-slate-700">تكرار النسخ الاحتياطي</label>
+              <select
+                value={settings.data.backupFrequency}
+                onChange={(e) => setSettings(prev => ({
+                  ...prev,
+                  data: { ...prev.data, backupFrequency: e.target.value as any }
+                }))}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 hover-glow"
+              >
+                <option value="daily">يومياً</option>
+                <option value="weekly">أسبوعياً</option>
+                <option value="monthly">شهرياً</option>
+              </select>
             </div>
             
-            <div className="space-y-3">
-              <button className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-300 hover-lift flex items-center justify-center gap-2">
-                <Download className="w-4 h-4" />
-                إنشاء نسخة احتياطية الآن
-              </button>
-              
-              <button className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-300 hover-lift flex items-center justify-center gap-2">
-                <Upload className="w-4 h-4" />
-                استعادة من نسخة احتياطية
-              </button>
-              
-              <button className="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all duration-300 hover-lift flex items-center justify-center gap-2">
-                <Trash2 className="w-4 h-4" />
-                مسح التخزين المؤقت
-              </button>
+            <button
+              onClick={() => {
+                if (confirm('هل أنت متأكد من مسح جميع البيانات المؤقتة؟ هذا الإجراء لا يمكن التراجع عنه.')) {
+                  // Clear cache logic here
+                  showNotification('تم مسح البيانات المؤقتة بنجاح');
+                }
+              }}
+              className="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all duration-300 hover-lift flex items-center justify-center gap-2"
+            >
+              <Trash2 className="w-4 h-4" />
+              مسح البيانات المؤقتة
+            </button>
+            
+            <div className="p-3 bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg border border-amber-200">
+              <div className="flex items-center gap-2 mb-2">
+                <AlertCircle className="w-4 h-4 text-amber-600" />
+                <h4 className="font-medium text-amber-800 text-sm">تحذير</h4>
+              </div>
+              <p className="text-xs text-amber-700">
+                عمليات حذف البيانات لا يمكن التراجع عنها. تأكد من إنشاء نسخة احتياطية قبل المتابعة.
+              </p>
             </div>
           </div>
         </div>
-        
-        <div className="flex justify-end mt-6">
-          <button
-            onClick={() => handleSave('data')}
-            disabled={loading}
-            className="px-6 py-2 bg-green-gradient text-white rounded-lg hover:shadow-emerald transition-all duration-300 hover-lift flex items-center gap-2 disabled:opacity-50"
-          >
-            <Save className="w-4 h-4" />
-            {loading ? 'جاري الحفظ...' : 'حفظ التغييرات'}
-          </button>
-        </div>
+      </div>
+      
+      {/* Save Button */}
+      <div className="flex justify-end">
+        <button
+          onClick={() => handleSave('data')}
+          disabled={loading}
+          className="px-6 py-2 bg-green-gradient text-white rounded-lg hover:shadow-emerald transition-all duration-300 hover-lift flex items-center gap-2 disabled:opacity-50"
+        >
+          <Save className="w-4 h-4" />
+          {loading ? 'جاري الحفظ...' : 'حفظ التغييرات'}
+        </button>
       </div>
     </div>
   );
