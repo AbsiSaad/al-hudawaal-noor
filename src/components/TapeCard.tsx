@@ -254,7 +254,7 @@ export const TapeCard: React.FC<TapeCardProps> = ({ tape, onViewDetails, onEdit,
       <div className="px-4 py-3 bg-slate-50/30 border-t border-slate-100/50">
         <div className="flex items-center justify-between">
           <button
-            onClick={handleViewDetails}
+            onClick={() => onViewDetails(tape)}
             className="flex items-center gap-1 text-emerald-600 hover:text-emerald-700 font-medium text-xs transition-all duration-200 hover:bg-emerald-50 px-2 py-1 rounded hover-lift"
           >
             <Eye className="w-3 h-3" />
