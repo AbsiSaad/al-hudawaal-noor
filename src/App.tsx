@@ -40,7 +40,7 @@ function AppContent() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [selectedTape, setSelectedTape] = useState<Tape | null>(null);
   const [searchFilters, setSearchFilters] = useState<SearchFilters>({});
-  const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
@@ -174,9 +174,14 @@ function AppContent() {
 
   const handleAddTape = async (tape: Omit<Tape, 'id' | 'created_at' | 'updated_at'>) => {
     try {
-      await addTape(tape);
+      const result = await addTapeWithDuplicateHandling(tape);
       setShowTapeForm(false);
-      setNotification({ message: 'تم إضافة الشريط بنجاح', type: 'success' });
+      
+      if (result) {
+        setNotification({ message: 'تم إضافة الشريط بنجاح', type: 'success' });
+      } else {
+        setNotification({ message: 'الشريط موجود مسبقاً - تم تخطي الإضافة', type: 'info' });
+      }
       setTimeout(() => setNotification(null), 3000);
     } catch (err) {
       setNotification({ message: 'حدث خطأ في إضافة الشريط', type: 'error' });
@@ -268,11 +273,17 @@ function AppContent() {
       {/* Notification */}
       {notification && (
         <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg notification-enter hover-lift ${
-          notification.type === 'success' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-emerald' : 'bg-red-50 text-red-700 border border-red-200 shadow-orange'
+          notification.type === 'success' 
+            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-emerald' 
+            : notification.type === 'info'
+            ? 'bg-blue-50 text-blue-700 border border-blue-200 shadow-blue'
+            : 'bg-red-50 text-red-700 border border-red-200 shadow-orange'
         }`}>
           <div className="flex items-center gap-2">
             {notification.type === 'success' ? (
               <CheckCircle className="w-5 h-5 animate-bounce-in" />
+            ) : notification.type === 'info' ? (
+              <AlertCircle className="w-5 h-5 animate-bounce-in text-blue-600" />
             ) : (
               <AlertCircle className="w-5 h-5 animate-wiggle" />
             )}
