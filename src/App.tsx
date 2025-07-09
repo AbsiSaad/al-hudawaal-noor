@@ -9,6 +9,7 @@ import { SearchFiltersComponent } from './components/SearchFilters';
 import { Dashboard } from './components/Dashboard';
 import { useTapes } from './hooks/useTapes';
 import { Tape, SearchFilters } from './types/Tape';
+import { exportTapesPDF, exportTapesExcel, exportFilteredData, exportDashboardAnalytics } from './utils/exportUtils';
 
 type View = 'dashboard' | 'tapes' | 'search';
 
@@ -31,8 +32,60 @@ function App() {
   const filteredTapes = filterTapes(searchFilters);
 
   const handleExport = (format: 'pdf' | 'excel') => {
-    // Simulate export functionality
-    alert(`تم تصدير البيانات بصيغة ${format === 'pdf' ? 'PDF' : 'Excel'}`);
+    try {
+      let dataToExport: Tape[] = [];
+      let exportTitle = '';
+      
+      // Determine what data to export based on current view
+      switch (currentView) {
+        case 'dashboard':
+          exportDashboardAnalytics(tapes, format);
+          setNotification({ 
+            message: `تم تصدير تحليلات لوحة التحكم بصيغة ${format === 'pdf' ? 'PDF' : 'Excel'} بنجاح`, 
+            type: 'success' 
+          });
+          return;
+          
+        case 'search':
+          dataToExport = filteredTapes;
+          exportTitle = 'نتائج_البحث';
+          if (Object.keys(searchFilters).length > 0) {
+            exportFilteredData(filteredTapes, searchFilters, format);
+          } else {
+            if (format === 'pdf') {
+              exportTapesPDF(dataToExport, exportTitle);
+            } else {
+              exportTapesExcel(dataToExport, exportTitle);
+            }
+          }
+          break;
+          
+        case 'tapes':
+        default:
+          dataToExport = tapes;
+          exportTitle = 'جميع_الأشرطة';
+          if (format === 'pdf') {
+            exportTapesPDF(dataToExport, exportTitle);
+          } else {
+            exportTapesExcel(dataToExport, exportTitle);
+          }
+          break;
+      }
+      
+      setNotification({ 
+        message: `تم تصدير البيانات بصيغة ${format === 'pdf' ? 'PDF' : 'Excel'} بنجاح`, 
+        type: 'success' 
+      });
+      setTimeout(() => setNotification(null), 3000);
+      
+    } catch (error) {
+      console.error('Export error:', error);
+      setNotification({ 
+        message: `حدث خطأ في تصدير البيانات: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`, 
+        type: 'error' 
+      });
+      setTimeout(() => setNotification(null), 5000);
+    }
   };
 
   const handleAddTape = async (tape: Omit<Tape, 'id' | 'created_at' | 'updated_at'>) => {

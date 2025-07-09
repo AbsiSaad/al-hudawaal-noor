@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { BarChart3, Clock, Star, Tag, TrendingUp, Users, Zap, CheckCircle, AlertCircle, Calendar, FileText, MapPin, Download, Activity, PieChart, Target, Award } from 'lucide-react';
+import { BarChart3, Clock, Star, Tag, TrendingUp, Users, Zap, CheckCircle, AlertCircle, Calendar, FileText, MapPin, Download, Activity, PieChart, Target, Award, FileDown } from 'lucide-react';
 import { Tape, Category, AudioQuality, NoiseType, BroadcastEvaluation } from '../types/Tape';
+import { exportDashboardAnalytics } from '../utils/exportUtils';
 
 interface DashboardProps {
   tapes: Tape[];
@@ -35,6 +36,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
   const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedTimeRange, setSelectedTimeRange] = useState<'all' | '30d' | '90d' | '1y'>('all');
+  const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
 
   useEffect(() => {
     calculateAnalytics();
@@ -68,6 +70,25 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
     
     setAnalytics(analytics);
     setLoading(false);
+  };
+
+  const handleExportDashboard = (format: 'pdf' | 'excel') => {
+    try {
+      const filteredTapes = filterTapesByTimeRange(tapes, selectedTimeRange);
+      exportDashboardAnalytics(filteredTapes, format);
+      setNotification({ 
+        message: `تم تصدير تحليلات لوحة التحكم بصيغة ${format === 'pdf' ? 'PDF' : 'Excel'} بنجاح`, 
+        type: 'success' 
+      });
+      setTimeout(() => setNotification(null), 3000);
+    } catch (error) {
+      console.error('Dashboard export error:', error);
+      setNotification({ 
+        message: `حدث خطأ في تصدير التحليلات: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`, 
+        type: 'error' 
+      });
+      setTimeout(() => setNotification(null), 5000);
+    }
   };
 
   const filterTapesByTimeRange = (tapes: Tape[], range: string) => {
@@ -307,9 +328,25 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
 
   return (
     <div className="space-y-6 animate-fade-in-up">
+      {/* Notification */}
+      {notification && (
+        <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg notification-enter hover-lift ${
+          notification.type === 'success' ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-red-100 text-red-700 border border-red-200'
+        }`}>
+          <div className="flex items-center gap-2">
+            {notification.type === 'success' ? (
+              <CheckCircle className="w-5 h-5 animate-bounce-in" />
+            ) : (
+              <AlertCircle className="w-5 h-5 animate-wiggle" />
+            )}
+            <span>{notification.message}</span>
+          </div>
+        </div>
+      )}
+
       {/* Time Range Filter */}
       <div className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive animate-slide-in-right">
-        <div className="flex items-center justify-between animate-fade-in">
+        <div className="flex items-center justify-between animate-fade-in mb-4">
           <h3 className="text-lg font-semibold gradient-text">فترة التحليل</h3>
           <div className="flex gap-2 stagger-animation">
             {[
@@ -513,6 +550,24 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
               );
             })}
           </div>
+        </div>
+        
+        {/* Export buttons for dashboard */}
+        <div className="flex items-center justify-center gap-3 pt-4 border-t border-gray-200">
+          <button
+            onClick={() => handleExportDashboard('pdf')}
+            className="px-4 py-2 text-sm text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors duration-200 flex items-center gap-2 shadow-md hover-lift"
+          >
+            <FileDown className="w-4 h-4" />
+            تصدير التحليلات PDF
+          </button>
+          <button
+            onClick={() => handleExportDashboard('excel')}
+            className="px-4 py-2 text-sm text-white bg-green-600 rounded-lg hover:bg-green-700 transition-colors duration-200 flex items-center gap-2 shadow-md hover-lift"
+          >
+            <FileDown className="w-4 h-4" />
+            تصدير التحليلات Excel
+          </button>
         </div>
 
         {/* Broadcast Evaluation */}
