@@ -63,16 +63,16 @@ export const UserMenu: React.FC = () => {
   if (!user) return null;
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div className="w-full" ref={menuRef}>
       <button
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-3 px-4 py-2 glass-effect rounded-xl hover:bg-white hover:shadow-lg transition-all duration-300 border border-slate-200/50 hover-lift hover-glow"
+        className="w-full flex items-center gap-3 px-4 py-3 glass-effect rounded-xl hover:bg-white hover:shadow-lg transition-all duration-300 border border-slate-200/50 hover-lift hover-glow"
       >
         <div className="w-9 h-9 bg-emerald-gradient rounded-full flex items-center justify-center text-white text-sm font-bold shadow-emerald animate-glow hover-scale">
           {getUserInitials()}
         </div>
-        <div className="text-right hidden sm:block">
+        <div className="text-right flex-1">
           <p className="text-sm font-semibold gradient-text">{getUserDisplayName()}</p>
           <p className="text-xs text-slate-500">{user.email}</p>
         </div>

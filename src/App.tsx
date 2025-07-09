@@ -206,7 +206,6 @@ function AppContent() {
   };
 
   const navItems = [
-    { id: 'dashboard', icon: BarChart3, label: 'لوحة التحكم', count: tapes.length },
     { id: 'tapes', icon: Archive, label: 'الأشرطة', count: tapes.length },
     { id: 'search', icon: Search, label: 'البحث المتقدم', count: filteredTapes.length }
   ];
@@ -280,8 +279,6 @@ function AppContent() {
             </div>
             
             <div className="flex items-center gap-4 animate-slide-in-right">
-              <UserMenu />
-              
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleExport('pdf')}
@@ -324,6 +321,33 @@ function AppContent() {
           {/* Sidebar */}
           <div className="w-64 flex-shrink-0 animate-slide-in-left">
             <nav className="space-y-2 stagger-animation">
+              {/* User Menu at top of sidebar */}
+              <div className="mb-4">
+                <UserMenu />
+              </div>
+              
+              {/* Dashboard button */}
+              <button
+                onClick={() => setCurrentView('dashboard')}
+                className={`sidebar-item w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-300 hover-lift ${
+                  currentView === 'dashboard'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 active animate-glow shadow-emerald'
+                    : 'text-slate-700 hover:bg-white/70 hover-glow glass-effect'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <BarChart3 className={`w-5 h-5 ${currentView === 'dashboard' ? 'animate-pulse-soft' : ''}`} />
+                  <span className="font-medium">لوحة التحكم</span>
+                </div>
+                <span className={`text-xs px-2 py-1 rounded-full animate-scale-in hover-scale ${
+                  currentView === 'dashboard' 
+                    ? 'bg-emerald-200 text-emerald-800' 
+                    : 'bg-slate-200 text-slate-700'
+                }`}>
+                  {tapes.length}
+                </span>
+              </button>
+              
               {navItems.map((item) => (
                 <button
                   key={item.id}
