@@ -22,6 +22,11 @@ function App() {
   const [selectedTape, setSelectedTape] = useState<Tape | null>(null);
   const [searchFilters, setSearchFilters] = useState<SearchFilters>({});
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    setIsLoaded(true);
+  }, []);
 
   const filteredTapes = filterTapes(searchFilters);
 
@@ -87,10 +92,17 @@ function App() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">جاري تحميل البيانات...</p>
+      <div className="min-h-screen gradient-bg flex items-center justify-center">
+        <div className="text-center animate-fade-in-up">
+          <div className="relative">
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-green-200 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-green-600 border-t-transparent absolute top-0 left-1/2 transform -translate-x-1/2"></div>
+          </div>
+          <div className="animate-pulse-soft">
+            <BookOpen className="w-8 h-8 text-green-600 mx-auto mb-2 animate-float" />
+            <p className="text-gray-700 font-medium">جاري تحميل أرشيف الهدى والنور</p>
+            <p className="text-gray-500 text-sm mt-1 loading-dots">يرجى الانتظار</p>
+          </div>
         </div>
       </div>
     );
@@ -98,14 +110,14 @@ function App() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="text-red-600 text-6xl mb-4">⚠️</div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">خطأ في الاتصال</h2>
-          <p className="text-gray-600 mb-4">{error}</p>
+      <div className="min-h-screen gradient-bg flex items-center justify-center">
+        <div className="text-center animate-bounce-in">
+          <div className="text-red-600 text-6xl mb-4 animate-wiggle">⚠️</div>
+          <h2 className="text-2xl font-bold text-gray-900 mb-2 animate-fade-in-up">خطأ في الاتصال</h2>
+          <p className="text-gray-600 mb-4 animate-fade-in-up">{error}</p>
           <button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+            className="btn-primary px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-300 hover-lift animate-fade-in-up"
           >
             إعادة المحاولة
           </button>
@@ -113,54 +125,62 @@ function App() {
       </div>
     );
   }
+
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className={`min-h-screen gradient-bg transition-all duration-1000 ${isLoaded ? 'animate-fade-in' : ''}`} dir="rtl">
       {/* Notification */}
       {notification && (
-        <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg ${
+        <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg notification-enter hover-lift ${
           notification.type === 'success' ? 'bg-green-100 text-green-700 border border-green-200' : 'bg-red-100 text-red-700 border border-red-200'
         }`}>
-          {notification.message}
+          <div className="flex items-center gap-2">
+            {notification.type === 'success' ? (
+              <CheckCircle className="w-5 h-5 animate-bounce-in" />
+            ) : (
+              <AlertCircle className="w-5 h-5 animate-wiggle" />
+            )}
+            <span>{notification.message}</span>
+          </div>
         </div>
       )}
 
       {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200">
+      <header className="bg-white/80 backdrop-blur-md shadow-sm border-b border-gray-200 animate-slide-in-left">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <BookOpen className="w-6 h-6 text-green-600" />
+            <div className="flex items-center gap-3 animate-fade-in-up">
+              <div className="p-2 bg-green-100 rounded-lg hover-rotate animate-glow">
+                <BookOpen className="w-6 h-6 text-green-600 animate-pulse-soft" />
               </div>
               <div>
-                <h1 className="text-xl font-bold text-gray-900">أرشيف الهدى والنور</h1>
-                <p className="text-sm text-gray-600">للشيخ محمد ناصر الدين الألباني</p>
+                <h1 className="text-xl font-bold gradient-text">أرشيف الهدى والنور</h1>
+                <p className="text-sm text-gray-600 animate-fade-in">للشيخ محمد ناصر الدين الألباني</p>
               </div>
             </div>
             
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center gap-4 animate-slide-in-right">
+              <div className="flex items-center gap-2 stagger-animation">
                 <button
                   onClick={() => handleExport('pdf')}
-                  className="px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2"
+                  className="px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-all duration-300 flex items-center gap-2 hover-lift hover-slide"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-4 h-4 icon-bounce" />
                   تصدير PDF
                 </button>
                 <button
                   onClick={() => handleExport('excel')}
-                  className="px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2"
+                  className="px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-all duration-300 flex items-center gap-2 hover-lift hover-slide"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-4 h-4 icon-bounce" />
                   تصدير Excel
                 </button>
               </div>
               
               <button
                 onClick={() => setShowTapeForm(true)}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
+                className="btn-primary px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all duration-300 flex items-center gap-2 hover-glow animate-heartbeat"
               >
-                <Plus className="w-4 h-4" />
+                <Plus className="w-4 h-4 icon-spin" />
                 إضافة شريط
               </button>
             </div>
@@ -171,23 +191,23 @@ function App() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex gap-8">
           {/* Sidebar */}
-          <div className="w-64 flex-shrink-0">
-            <nav className="space-y-2">
+          <div className="w-64 flex-shrink-0 animate-slide-in-left">
+            <nav className="space-y-2 stagger-animation">
               {navItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => setCurrentView(item.id as View)}
-                  className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-colors ${
+                  className={`sidebar-item w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-300 hover-lift ${
                     currentView === item.id
-                      ? 'bg-green-100 text-green-700 border border-green-200'
-                      : 'text-gray-700 hover:bg-gray-100'
+                      ? 'bg-green-100 text-green-700 border border-green-200 active animate-glow'
+                      : 'text-gray-700 hover:bg-gray-100 hover-glow'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <item.icon className="w-5 h-5" />
+                    <item.icon className={`w-5 h-5 ${currentView === item.id ? 'animate-pulse-soft' : ''}`} />
                     <span className="font-medium">{item.label}</span>
                   </div>
-                  <span className="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded-full">
+                  <span className="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded-full animate-scale-in hover-scale">
                     {item.count}
                   </span>
                 </button>
@@ -196,54 +216,60 @@ function App() {
           </div>
 
           {/* Main Content */}
-          <div className="flex-1">
-            {currentView === 'dashboard' && <Dashboard tapes={tapes} />}
+          <div className="flex-1 animate-fade-in-up">
+            {currentView === 'dashboard' && (
+              <div className="animate-fade-in-up">
+                <Dashboard tapes={tapes} />
+              </div>
+            )}
             
             {currentView === 'search' && (
-              <div className="space-y-6">
+              <div className="space-y-6 animate-fade-in-up">
                 <SearchFiltersComponent
                   filters={searchFilters}
                   onFiltersChange={setSearchFilters}
                   onClearFilters={() => setSearchFilters({})}
                 />
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 stagger-animation">
                   {filteredTapes.map((tape) => (
-                    <TapeCard
-                      key={tape.id}
+                    <div key={tape.id} className="card-interactive">
+                      <TapeCard
                       tape={tape}
                       onViewDetails={setSelectedTape}
                       onEdit={setEditingTape}
                       onDelete={setDeletingTape}
-                    />
+                      />
+                    </div>
                   ))}
                 </div>
                 
                 {filteredTapes.length === 0 && (
-                  <div className="text-center py-12">
-                    <Archive className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600">لا توجد أشرطة تطابق معايير البحث</p>
+                  <div className="text-center py-12 animate-bounce-in">
+                    <Archive className="w-12 h-12 text-gray-400 mx-auto mb-4 animate-float" />
+                    <p className="text-gray-600 animate-fade-in-up">لا توجد أشرطة تطابق معايير البحث</p>
                   </div>
                 )}
               </div>
             )}
             
             {currentView === 'tapes' && (
-              <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-2xl font-bold text-gray-900">جميع الأشرطة</h2>
-                  <p className="text-gray-600">{tapes.length} شريط</p>
+              <div className="space-y-6 animate-fade-in-up">
+                <div className="flex items-center justify-between animate-slide-in-right">
+                  <h2 className="text-2xl font-bold gradient-text">جميع الأشرطة</h2>
+                  <p className="text-gray-600 animate-scale-in">{tapes.length} شريط</p>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 stagger-animation">
                   {tapes.map((tape) => (
-                    <TapeCard
-                      key={tape.id}
+                    <div key={tape.id} className="card-interactive">
+                      <TapeCard
                       tape={tape}
                       onViewDetails={setSelectedTape}
                       onEdit={setEditingTape}
                       onDelete={setDeletingTape}
-                    />
+                      />
+                    </div>
                   ))}
                 </div>
               </div>
@@ -254,34 +280,50 @@ function App() {
 
       {/* Modals */}
       {showTapeForm && (
-        <TapeForm
-          onSubmit={handleAddTape}
-          onCancel={() => setShowTapeForm(false)}
-        />
+        <div className="modal-backdrop">
+          <div className="modal-content">
+            <TapeForm
+              onSubmit={handleAddTape}
+              onCancel={() => setShowTapeForm(false)}
+            />
+          </div>
+        </div>
       )}
 
       {editingTape && (
-        <TapeEditForm
-          tape={editingTape}
-          onSubmit={handleUpdateTape}
-          onCancel={() => setEditingTape(null)}
-        />
+        <div className="modal-backdrop">
+          <div className="modal-content">
+            <TapeEditForm
+              tape={editingTape}
+              onSubmit={handleUpdateTape}
+              onCancel={() => setEditingTape(null)}
+            />
+          </div>
+        </div>
       )}
 
       {deletingTape && (
-        <DeleteConfirmDialog
-          tape={deletingTape}
-          onConfirm={handleDeleteTape}
-          onCancel={() => setDeletingTape(null)}
-          isDeleting={isDeleting}
-        />
+        <div className="modal-backdrop">
+          <div className="modal-content">
+            <DeleteConfirmDialog
+              tape={deletingTape}
+              onConfirm={handleDeleteTape}
+              onCancel={() => setDeletingTape(null)}
+              isDeleting={isDeleting}
+            />
+          </div>
+        </div>
       )}
 
       {selectedTape && (
-        <TapeDetails
-          tape={selectedTape}
-          onClose={() => setSelectedTape(null)}
-        />
+        <div className="modal-backdrop">
+          <div className="modal-content">
+            <TapeDetails
+              tape={selectedTape}
+              onClose={() => setSelectedTape(null)}
+            />
+          </div>
+        </div>
       )}
     </div>
   );

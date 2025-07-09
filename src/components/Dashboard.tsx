@@ -306,12 +306,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in-up">
       {/* Time Range Filter */}
-      <div className="bg-white p-4 rounded-xl shadow-md border border-gray-200">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">فترة التحليل</h3>
-          <div className="flex gap-2">
+      <div className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive animate-slide-in-right">
+        <div className="flex items-center justify-between animate-fade-in">
+          <h3 className="text-lg font-semibold gradient-text">فترة التحليل</h3>
+          <div className="flex gap-2 stagger-animation">
             {[
               { key: 'all', label: 'الكل' },
               { key: '30d', label: '30 يوم' },
@@ -321,10 +321,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
               <button
                 key={key}
                 onClick={() => setSelectedTimeRange(key as any)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 hover-lift ${
                   selectedTimeRange === key
-                    ? 'bg-green-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-green-600 text-white animate-glow'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover-scale'
                 }`}
               >
                 {label}
@@ -335,72 +335,72 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Main Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <div className="flex items-center justify-between">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation">
+        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
             <div>
-              <p className="text-sm font-medium text-gray-600">إجمالي الأشرطة</p>
-              <p className="text-3xl font-bold text-gray-900">{analytics.totalTapes}</p>
+              <p className="text-sm font-medium text-gray-600 animate-slide-in-right">إجمالي الأشرطة</p>
+              <p className="text-3xl font-bold gradient-text animate-scale-in">{analytics.totalTapes}</p>
             </div>
-            <div className="p-3 bg-green-100 rounded-full">
-              <BarChart3 className="w-6 h-6 text-green-600" />
+            <div className="p-3 bg-green-100 rounded-full hover-rotate animate-bounce-in">
+              <BarChart3 className="w-6 h-6 text-green-600 animate-pulse-soft" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <div className="flex items-center justify-between">
+        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
             <div>
-              <p className="text-sm font-medium text-gray-600">إجمالي الوقت</p>
-              <p className="text-2xl font-bold text-gray-900">{analytics.totalDuration}</p>
+              <p className="text-sm font-medium text-gray-600 animate-slide-in-right">إجمالي الوقت</p>
+              <p className="text-2xl font-bold gradient-text animate-scale-in">{analytics.totalDuration}</p>
             </div>
-            <div className="p-3 bg-blue-100 rounded-full">
-              <Clock className="w-6 h-6 text-blue-600" />
+            <div className="p-3 bg-blue-100 rounded-full hover-rotate animate-bounce-in">
+              <Clock className="w-6 h-6 text-blue-600 animate-pulse-soft" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <div className="flex items-center justify-between">
+        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
             <div>
-              <p className="text-sm font-medium text-gray-600">متوسط الطول</p>
-              <p className="text-2xl font-bold text-gray-900">{analytics.averageDuration}</p>
+              <p className="text-sm font-medium text-gray-600 animate-slide-in-right">متوسط الطول</p>
+              <p className="text-2xl font-bold gradient-text animate-scale-in">{analytics.averageDuration}</p>
             </div>
-            <div className="p-3 bg-purple-100 rounded-full">
-              <Activity className="w-6 h-6 text-purple-600" />
+            <div className="p-3 bg-purple-100 rounded-full hover-rotate animate-bounce-in">
+              <Activity className="w-6 h-6 text-purple-600 animate-pulse-soft" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <div className="flex items-center justify-between">
+        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
             <div>
-              <p className="text-sm font-medium text-gray-600">متوسط التقييم</p>
-              <p className="text-3xl font-bold text-gray-900">
+              <p className="text-sm font-medium text-gray-600 animate-slide-in-right">متوسط التقييم</p>
+              <p className="text-3xl font-bold gradient-text animate-scale-in">
                 {(analytics.ratingDistribution.reduce((sum, item) => sum + (item.rating * item.count), 0) / 
                   analytics.ratingDistribution.reduce((sum, item) => sum + item.count, 0) || 0).toFixed(1)}
               </p>
             </div>
-            <div className="p-3 bg-yellow-100 rounded-full">
-              <Star className="w-6 h-6 text-yellow-600" />
+            <div className="p-3 bg-yellow-100 rounded-full hover-rotate animate-bounce-in">
+              <Star className="w-6 h-6 text-yellow-600 animate-heartbeat" />
             </div>
           </div>
         </div>
       </div>
 
       {/* Processing Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <div className="flex items-center justify-between">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-animation">
+        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+          <div className="flex items-center justify-between animate-fade-in">
             <div>
-              <p className="text-sm font-medium text-gray-600">مدروسة</p>
-              <p className="text-2xl font-bold text-green-600">{analytics.processingStats.withStudyDuration}</p>
-              <p className="text-xs text-gray-500">
+              <p className="text-sm font-medium text-gray-600 animate-slide-in-right">مدروسة</p>
+              <p className="text-2xl font-bold text-green-600 animate-scale-in">{analytics.processingStats.withStudyDuration}</p>
+              <p className="text-xs text-gray-500 animate-fade-in">
                 {((analytics.processingStats.withStudyDuration / analytics.totalTapes) * 100).toFixed(1)}%
               </p>
             </div>
-            <div className="p-3 bg-green-100 rounded-full">
-              <FileText className="w-6 h-6 text-green-600" />
+            <div className="p-3 bg-green-100 rounded-full hover-rotate animate-bounce-in">
+              <FileText className="w-6 h-6 text-green-600 animate-pulse-soft" />
             </div>
           </div>
         </div>
@@ -452,26 +452,26 @@ export const Dashboard: React.FC<DashboardProps> = ({ tapes }) => {
       </div>
 
       {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 stagger-animation">
         {/* Category Distribution */}
-        <div className="bg-white p-6 rounded-xl shadow-md border border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <PieChart className="w-5 h-5" />
+        <div className="bg-white/90 backdrop-blur-sm p-6 rounded-xl shadow-md border border-gray-200 hover-lift card-interactive">
+          <h3 className="text-lg font-semibold gradient-text mb-4 flex items-center gap-2 animate-slide-in-right">
+            <PieChart className="w-5 h-5 animate-pulse-soft" />
             توزيع التصنيفات
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-3 stagger-animation">
             {analytics.categoryStats.map(({ category, count, percentage, duration }) => (
-              <div key={category} className="space-y-2">
-                <div className="flex items-center justify-between">
+              <div key={category} className="space-y-2 animate-fade-in-up">
+                <div className="flex items-center justify-between hover-scale transition-all duration-300">
                   <span className="text-sm font-medium text-gray-700">{category}</span>
                   <div className="text-right">
                     <span className="text-sm text-gray-600">{count} ({percentage}%)</span>
                     <p className="text-xs text-gray-500">{duration}</p>
                   </div>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-gray-200 rounded-full h-2 progress-bar">
                   <div
-                    className="bg-green-600 h-2 rounded-full"
+                    className="bg-green-600 h-2 rounded-full transition-all duration-1000"
                     style={{ width: `${percentage}%` }}
                   />
                 </div>

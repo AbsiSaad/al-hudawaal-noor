@@ -33,55 +33,55 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
   );
 
   return (
-    <div className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
-      <div className="p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-            <Search className="w-5 h-5" />
+    <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-md border border-gray-200 overflow-hidden hover-lift card-interactive animate-fade-in-up">
+      <div className="p-6 hover-slide">
+        <div className="flex items-center justify-between mb-4 animate-slide-in-right">
+          <h3 className="text-lg font-semibold gradient-text flex items-center gap-2">
+            <Search className="w-5 h-5 animate-pulse-soft" />
             البحث والفلترة
           </h3>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 stagger-animation">
             {hasActiveFilters && (
               <button
                 onClick={onClearFilters}
-                className="text-sm text-red-600 hover:text-red-700 flex items-center gap-1"
+                className="text-sm text-red-600 hover:text-red-700 flex items-center gap-1 transition-all duration-300 hover-scale"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 animate-wiggle" />
                 مسح الفلاتر
               </button>
             )}
             <button
               onClick={() => setIsExpanded(!isExpanded)}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-all duration-300 hover-scale hover-glow"
             >
-              <Filter className="w-4 h-4" />
+              <Filter className={`w-4 h-4 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
             </button>
           </div>
         </div>
 
-        <div className="space-y-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+        <div className="space-y-4 animate-fade-in">
+          <div className="relative animate-slide-in-left">
+            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400 animate-pulse-soft" />
             <input
               type="text"
               placeholder="البحث في النصوص والعناوين..."
               value={filters.search_text || ''}
               onChange={(e) => handleFilterChange('search_text', e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 hover-glow"
             />
           </div>
 
           {isExpanded && (
-            <div className="space-y-4 pt-4 border-t border-gray-200">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-4 pt-4 border-t border-gray-200 animate-fade-in-up">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 stagger-animation">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-gray-700 mb-2 animate-slide-in-right">
                     التصنيف
                   </label>
                   <select
                     value={filters.category || ''}
                     onChange={(e) => handleFilterChange('category', e.target.value as Category)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300 hover-glow"
                   >
                     <option value="">جميع التصنيفات</option>
                     {Object.values(Category).map(cat => (
@@ -190,17 +190,17 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2 animate-slide-in-right">
                   التقسيم الموضوعي للمادة
                 </label>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 stagger-animation">
                   {materialClassificationOptions.map(classification => (
                     <button
                       key={classification}
                       onClick={() => handleTagToggle(classification, 'material_classification')}
-                      className={`px-3 py-1 rounded-full text-sm transition-all ${
+                      className={`px-3 py-1 rounded-full text-sm transition-all duration-300 hover-scale ${
                         filters.material_classification?.includes(classification)
-                          ? 'bg-green-100 text-green-700 border border-green-300'
+                          ? 'bg-green-100 text-green-700 border border-green-300 animate-glow'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                       }`}
                     >
@@ -211,17 +211,17 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2 animate-slide-in-right">
                   أنواع الأسئلة
                 </label>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 stagger-animation">
                   {questionTypeOptions.map(type => (
                     <button
                       key={type}
                       onClick={() => handleTagToggle(type, 'question_types')}
-                      className={`px-3 py-1 rounded-full text-sm transition-all ${
+                      className={`px-3 py-1 rounded-full text-sm transition-all duration-300 hover-scale ${
                         filters.question_types?.includes(type)
-                          ? 'bg-green-100 text-green-700 border border-green-300'
+                          ? 'bg-green-100 text-green-700 border border-green-300 animate-glow'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                       }`}
                     >
@@ -232,17 +232,17 @@ export const SearchFiltersComponent: React.FC<SearchFiltersProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-700 mb-2 animate-slide-in-right">
                   التصنيف الموضوعي
                 </label>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 stagger-animation">
                   {subjectOptions.map(subject => (
                     <button
                       key={subject}
                       onClick={() => handleTagToggle(subject, 'subject_classification')}
-                      className={`px-3 py-1 rounded-full text-sm transition-all ${
+                      className={`px-3 py-1 rounded-full text-sm transition-all duration-300 hover-scale ${
                         filters.subject_classification?.includes(subject)
-                          ? 'bg-green-100 text-green-700 border border-green-300'
+                          ? 'bg-green-100 text-green-700 border border-green-300 animate-glow'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                       }`}
                     >
