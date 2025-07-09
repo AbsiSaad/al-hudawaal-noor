@@ -225,6 +225,7 @@ export enum SheikhSessionStatus {
   CAN_BROADCAST_INCOMPLETE = 'يمكن بثه وهو ناقص',
   SEQUENTIAL = 'متسلسل مع اشرطة أخرى'
 }
+
 export interface SearchFilters {
   category?: Category | '';
   audio_quality?: AudioQuality | '';

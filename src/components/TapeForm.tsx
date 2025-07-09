@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Plus, Save, X, Clock, Tag, FileText, Link, MapPin, Star, Users, Zap, CheckCircle, AlertCircle, Radio, BookOpen, Headphones, Mic } from 'lucide-react';
-import { Tape, Category, AudioQuality, NoiseType, BroadcastEvaluation } from '../types/Tape';
+import { Plus, Save, X, Clock, Tag, FileText, Link, MapPin, Star, Users, Zap, CheckCircle, AlertCircle, Radio, BookOpen, Headphones, Mic, Calendar, Globe, Database, Volume2, Settings, Award, Target } from 'lucide-react';
+import { Tape, Category, AudioQuality, NoiseType, BroadcastEvaluation, SeriesOrigin, AudioMaterialSource, FileExtension, VoiceQuality, DominantClassificationType, DominantArtType, SpeakersCount, ParticipantWithSheikh, MaterialClassificationAfterStudy, MaterialCategoryClassification, NoiseTypeDetailed, NoiseRemovalStatus, QuestionerReplacementDifficulty, SheikhSessionStatus } from '../types/Tape';
 import { questionTypeOptions, subjectOptions, materialClassificationOptions, assigneeOptions } from '../data/mockData';
 
 interface TapeFormProps {
@@ -15,6 +15,7 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
   const [error, setError] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<FormSection>('general');
   const [formData, setFormData] = useState({
+    // Basic fields
     tape_number: '',
     duration: '',
     category: '' as Category | '',
@@ -38,7 +39,69 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
     has_content_markers: false,
     has_markers: false,
     main_topic: '',
-    material_rating: 0
+    material_rating: 0,
+    
+    // البيانات العامة (General Data)
+    raw_tape_number: '',
+    internet_source_link: '',
+    total_duration: '',
+    data_filled_by: '',
+    series_origin: '' as SeriesOrigin | '',
+    general_tape_quality: 0,
+    has_audio_numbering: false,
+    audio_material_source: '' as AudioMaterialSource | '',
+    recording_date: '',
+    recording_location: '',
+    internet_publish_date: '',
+    tape_index: '',
+    full_transcription: '',
+    original_title: '',
+    
+    // دراسة المادة الصوتية (Audio Material Study)
+    studied_material_link: '',
+    duration_after_study_full: '',
+    study_assignee_name: '',
+    file_extension: '' as FileExtension | '',
+    sample_rate: '',
+    bit_rate: '',
+    db_level: '',
+    sheikh_voice_quality: '' as VoiceQuality | '',
+    questioner_voice_quality: '' as VoiceQuality | '',
+    dominant_classification_type: '' as DominantClassificationType | '',
+    dominant_art_type: '' as DominantArtType | '',
+    is_sheikh_only_speaker: true,
+    speakers_count: '' as SpeakersCount | '',
+    participant_with_sheikh: '' as ParticipantWithSheikh | '',
+    ready_numbering: '',
+    material_classification_after_study: '' as MaterialClassificationAfterStudy | '',
+    material_category_classification: '' as MaterialCategoryClassification | '',
+    study_notes: '',
+    study_recommendations: '',
+    
+    // التحرير الصوتي (Audio Editing)
+    edited_material_link: '',
+    duration_after_editing_full: '',
+    editing_assignee_name: '',
+    noise_type_detailed: '' as NoiseTypeDetailed | '',
+    noise_removal_status: '' as NoiseRemovalStatus | '',
+    markers_added: false,
+    review_markers_added: false,
+    needs_questioner_replacement: false,
+    questioner_replacement_difficulty: '' as QuestionerReplacementDifficulty | '',
+    sheikh_session_status: '' as SheikhSessionStatus | '',
+    related_tapes_count: 0,
+    sheikh_voice_after_editing: '' as VoiceQuality | '',
+    suggested_session_title: '',
+    extracted_clips_count: 0,
+    archive_work_number: '',
+    
+    // البث المسموع (Audio Broadcasting)
+    broadcast_ready_link: '',
+    duration_with_intro: '',
+    broadcast_approval_assignee: '',
+    is_approved_for_broadcast: false,
+    suspension_reasons: '',
+    seasonal_category: ''
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -71,30 +134,30 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
     {
       id: 'general' as FormSection,
       title: 'البيانات العامة',
-      icon: BookOpen,
+      icon: Database,
       color: 'text-blue-600 bg-blue-100',
-      description: 'المعلومات الأساسية للشريط'
+      description: 'المعلومات الأساسية والعامة للشريط'
     },
     {
       id: 'study' as FormSection,
-      title: 'دراسة المادة',
-      icon: FileText,
+      title: 'دراسة المادة الصوتية',
+      icon: Volume2,
       color: 'text-green-600 bg-green-100',
-      description: 'تحليل وتصنيف محتوى الشريط'
+      description: 'تحليل وتصنيف محتوى المادة الصوتية'
     },
     {
       id: 'editing' as FormSection,
       title: 'التحرير الصوتي',
-      icon: Headphones,
+      icon: Settings,
       color: 'text-purple-600 bg-purple-100',
       description: 'معالجة وتحرير الملف الصوتي'
     },
     {
       id: 'broadcast' as FormSection,
-      title: 'البث الإذاعي',
+      title: 'البث المسموع',
       icon: Radio,
       color: 'text-orange-600 bg-orange-100',
-      description: 'تقييم إمكانية البث والنشر'
+      description: 'إعداد المادة للبث والنشر'
     }
   ];
 
@@ -103,11 +166,11 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
       case 'general':
         return formData.tape_number && formData.duration && formData.category && formData.audio_quality;
       case 'study':
-        return formData.main_topic || formData.material_classification.length > 0 || formData.question_types.length > 0;
+        return formData.study_assignee_name || formData.dominant_classification_type || formData.dominant_art_type;
       case 'editing':
-        return formData.duration_after_editing || formData.editing_assignee || formData.noise_type;
+        return formData.editing_assignee_name || formData.noise_type_detailed || formData.sheikh_session_status;
       case 'broadcast':
-        return formData.broadcast_evaluation || formData.material_rating > 0;
+        return formData.broadcast_approval_assignee || formData.is_approved_for_broadcast;
       default:
         return false;
     }
@@ -115,6 +178,7 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
 
   const renderGeneralSection = () => (
     <div className="space-y-6">
+      {/* Basic Required Fields */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
           <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
@@ -182,224 +246,509 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
         </div>
       </div>
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700">
-          العلاقة التسلسلية
-        </label>
-        <input
-          type="text"
-          value={formData.sequence_relation}
-          onChange={(e) => setFormData(prev => ({ ...prev, sequence_relation: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-          placeholder="مثال: يتبع شريط 233"
-        />
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-            <Link className="w-4 h-4" />
-            رابط المصدر - دعوتنا أولاً
-          </label>
-          <input
-            type="url"
-            value={formData.source_link}
-            onChange={(e) => setFormData(prev => ({ ...prev, source_link: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="https://dawatona.com/..."
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-            <Link className="w-4 h-4" />
-            رابط الخام - قوقل درايف
-          </label>
-          <input
-            type="url"
-            value={formData.raw_link}
-            onChange={(e) => setFormData(prev => ({ ...prev, raw_link: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="https://drive.google.com/..."
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-            <Link className="w-4 h-4" />
-            رابط الجاهز - قوقل درايف
-          </label>
-          <input
-            type="url"
-            value={formData.ready_link}
-            onChange={(e) => setFormData(prev => ({ ...prev, ready_link: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="https://drive.google.com/..."
-          />
-        </div>
-      </div>
-
+      {/* Additional General Fields */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-            <Link className="w-4 h-4" />
-            رابط التحميل
-          </label>
-          <input
-            type="url"
-            value={formData.download_link}
-            onChange={(e) => setFormData(prev => ({ ...prev, download_link: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="https://archive.org/details/alalbani-234"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-            <MapPin className="w-4 h-4" />
-            مكان التحميل
+          <label className="block text-sm font-medium text-gray-700">
+            رقم الشريط الخام
           </label>
           <input
             type="text"
-            value={formData.source_location}
-            onChange={(e) => setFormData(prev => ({ ...prev, source_location: e.target.value }))}
+            value={formData.raw_tape_number}
+            onChange={(e) => setFormData(prev => ({ ...prev, raw_tape_number: e.target.value }))}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            placeholder="مثال: أرشيف الشيخ الألباني"
+            placeholder="رقم الشريط في الأرشيف الخام"
           />
         </div>
-      </div>
-    </div>
-  );
 
-  const renderStudySection = () => (
-    <div className="space-y-6">
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-          <FileText className="w-4 h-4" />
-          أغلب الصوتية تتحدث عن
-        </label>
-        <input
-          type="text"
-          value={formData.main_topic}
-          onChange={(e) => setFormData(prev => ({ ...prev, main_topic: e.target.value }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-          placeholder="مثال: أحكام الصيام والتراويح"
-        />
-      </div>
-
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-          <Tag className="w-4 h-4" />
-          التقسيم الموضوعي للمادة
-        </label>
-        <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto p-2 border border-gray-200 rounded-lg">
-          {materialClassificationOptions.map(classification => (
-            <button
-              key={classification}
-              type="button"
-              onClick={() => handleTagToggle(classification, 'material_classification')}
-              className={`px-3 py-1 rounded-full text-sm transition-all flex-shrink-0 ${
-                formData.material_classification.includes(classification)
-                  ? 'bg-green-100 text-green-700 border border-green-300'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              {classification}
-            </button>
-          ))}
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+            <Globe className="w-4 h-4" />
+            رابط مصدر الأشرطة في شبكة الانترنت
+          </label>
+          <input
+            type="url"
+            value={formData.internet_source_link}
+            onChange={(e) => setFormData(prev => ({ ...prev, internet_source_link: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="https://example.com/tape-source"
+          />
         </div>
-      </div>
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-          <Tag className="w-4 h-4" />
-          نوع الأسئلة
-        </label>
-        <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto p-2 border border-gray-200 rounded-lg">
-          {questionTypeOptions.map(type => (
-            <button
-              key={type}
-              type="button"
-              onClick={() => handleTagToggle(type, 'question_types')}
-              className={`px-3 py-1 rounded-full text-sm transition-all flex-shrink-0 ${
-                formData.question_types.includes(type)
-                  ? 'bg-green-100 text-green-700 border border-green-300'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              {type}
-            </button>
-          ))}
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+            <Clock className="w-4 h-4" />
+            الطول الكلي
+          </label>
+          <input
+            type="text"
+            value={formData.total_duration}
+            onChange={(e) => setFormData(prev => ({ ...prev, total_duration: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="hh:mm:ss"
+          />
         </div>
-      </div>
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-          <Tag className="w-4 h-4" />
-          التقسيم الموضوعي
-        </label>
-        <div className="flex flex-wrap gap-2 max-h-32 overflow-y-auto p-2 border border-gray-200 rounded-lg">
-          {subjectOptions.map(subject => (
-            <button
-              key={subject}
-              type="button"
-              onClick={() => handleTagToggle(subject, 'subject_classification')}
-              className={`px-3 py-1 rounded-full text-sm transition-all flex-shrink-0 ${
-                formData.subject_classification.includes(subject)
-                  ? 'bg-green-100 text-green-700 border border-green-300'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-            >
-              {subject}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
           <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
             <Users className="w-4 h-4" />
-            المكلف بالدراسة
+            تم تعبئة البيانات العامة من قبل
+          </label>
+          <input
+            type="text"
+            value={formData.data_filled_by}
+            onChange={(e) => setFormData(prev => ({ ...prev, data_filled_by: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="الاسم الثلاثي"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            أصل السلسلة
           </label>
           <select
-            value={formData.study_assignee}
-            onChange={(e) => setFormData(prev => ({ ...prev, study_assignee: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            value={formData.series_origin}
+            onChange={(e) => setFormData(prev => ({ ...prev, series_origin: e.target.value as SeriesOrigin }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
-            <option value="">اختر المكلف بالدراسة</option>
-            {assigneeOptions.map(assignee => (
-              <option key={assignee} value={assignee}>{assignee}</option>
+            <option value="">اختر أصل السلسلة</option>
+            {Object.values(SeriesOrigin).map(origin => (
+              <option key={origin} value={origin}>{origin}</option>
             ))}
           </select>
         </div>
 
         <div className="space-y-2">
           <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-            <Clock className="w-4 h-4" />
-            طول المادة بعد الدراسة
+            <Award className="w-4 h-4" />
+            جودة الشريط عموما (1-5)
+          </label>
+          <select
+            value={formData.general_tape_quality}
+            onChange={(e) => setFormData(prev => ({ ...prev, general_tape_quality: parseInt(e.target.value) }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            <option value={0}>اختر التقييم</option>
+            {[1, 2, 3, 4, 5].map(rating => (
+              <option key={rating} value={rating}>{rating}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            مصدر المادة الصوتية
+          </label>
+          <select
+            value={formData.audio_material_source}
+            onChange={(e) => setFormData(prev => ({ ...prev, audio_material_source: e.target.value as AudioMaterialSource }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          >
+            <option value="">اختر المصدر</option>
+            {Object.values(AudioMaterialSource).map(source => (
+              <option key={source} value={source}>{source}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+            <Calendar className="w-4 h-4" />
+            تاريخ تسجيل المجلس في حياة الشيخ
+          </label>
+          <input
+            type="date"
+            value={formData.recording_date}
+            onChange={(e) => setFormData(prev => ({ ...prev, recording_date: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+            <MapPin className="w-4 h-4" />
+            مكان تسجيل المجلس
           </label>
           <input
             type="text"
-            value={formData.duration_after_study}
-            onChange={(e) => setFormData(prev => ({ ...prev, duration_after_study: e.target.value }))}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            placeholder="مثال: 01:15:30"
+            value={formData.recording_location}
+            onChange={(e) => setFormData(prev => ({ ...prev, recording_location: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            placeholder="مكان التسجيل"
           />
         </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+            <Calendar className="w-4 h-4" />
+            تاريخ نشر الشريط عبر الانترنت للناس
+          </label>
+          <input
+            type="date"
+            value={formData.internet_publish_date}
+            onChange={(e) => setFormData(prev => ({ ...prev, internet_publish_date: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+      </div>
+
+      {/* Boolean Fields */}
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700">
+          يوجد ترقيم صوتي
+        </label>
+        <div className="flex items-center gap-4">
+          <label className="flex items-center">
+            <input
+              type="radio"
+              name="has_audio_numbering"
+              checked={formData.has_audio_numbering === true}
+              onChange={() => setFormData(prev => ({ ...prev, has_audio_numbering: true }))}
+              className="mr-2"
+            />
+            نعم
+          </label>
+          <label className="flex items-center">
+            <input
+              type="radio"
+              name="has_audio_numbering"
+              checked={formData.has_audio_numbering === false}
+              onChange={() => setFormData(prev => ({ ...prev, has_audio_numbering: false }))}
+              className="mr-2"
+            />
+            لا
+          </label>
+        </div>
+      </div>
+
+      {/* Text Areas */}
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+          <FileText className="w-4 h-4" />
+          فهرس الشريط او التقسيمات العامة
+        </label>
+        <textarea
+          value={formData.tape_index}
+          onChange={(e) => setFormData(prev => ({ ...prev, tape_index: e.target.value }))}
+          rows={4}
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+          placeholder="أدخل فهرس الشريط والتقسيمات العامة..."
+        />
       </div>
 
       <div className="space-y-2">
         <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
           <FileText className="w-4 h-4" />
-          نص التفريغ
+          التفريغ النصي لكامل الشريط
         </label>
         <textarea
-          value={formData.transcription_text}
-          onChange={(e) => setFormData(prev => ({ ...prev, transcription_text: e.target.value }))}
+          value={formData.full_transcription}
+          onChange={(e) => setFormData(prev => ({ ...prev, full_transcription: e.target.value }))}
+          rows={6}
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+          placeholder="أدخل النص الكامل للتفريغ..."
+        />
+      </div>
+
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+          <Target className="w-4 h-4" />
+          العنوان (كما هو مدخل في اصل الشريط)
+        </label>
+        <input
+          type="text"
+          value={formData.original_title}
+          onChange={(e) => setFormData(prev => ({ ...prev, original_title: e.target.value }))}
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          placeholder="العنوان الأصلي للشريط"
+        />
+      </div>
+    </div>
+  );
+
+  const renderStudySection = () => (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+            <Link className="w-4 h-4" />
+            رابط المادة المدروسة التابع للإذاعة
+          </label>
+          <input
+            type="url"
+            value={formData.studied_material_link}
+            onChange={(e) => setFormData(prev => ({ ...prev, studied_material_link: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            placeholder="https://radio.example.com/studied-material"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+            <Clock className="w-4 h-4" />
+            الطول الكلي بعد الدراسة
+          </label>
+          <input
+            type="text"
+            value={formData.duration_after_study_full}
+            onChange={(e) => setFormData(prev => ({ ...prev, duration_after_study_full: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            placeholder="hh:mm:ss"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+            <Users className="w-4 h-4" />
+            اسم المكلف بدراسة المادة الصوتية
+          </label>
+          <input
+            type="text"
+            value={formData.study_assignee_name}
+            onChange={(e) => setFormData(prev => ({ ...prev, study_assignee_name: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            placeholder="اسم المكلف بالدراسة"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            امتداد الملف
+          </label>
+          <select
+            value={formData.file_extension}
+            onChange={(e) => setFormData(prev => ({ ...prev, file_extension: e.target.value as FileExtension }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          >
+            <option value="">اختر امتداد الملف</option>
+            {Object.values(FileExtension).map(ext => (
+              <option key={ext} value={ext}>{ext}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            عدد العينات (Sample Rate)
+          </label>
+          <input
+            type="text"
+            value={formData.sample_rate}
+            onChange={(e) => setFormData(prev => ({ ...prev, sample_rate: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            placeholder="مثال: 44100 Hz"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            معدل البث (Bit Rate)
+          </label>
+          <input
+            type="text"
+            value={formData.bit_rate}
+            onChange={(e) => setFormData(prev => ({ ...prev, bit_rate: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            placeholder="مثال: 320 kbps"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            مستوى الدي بي
+          </label>
+          <input
+            type="text"
+            value={formData.db_level}
+            onChange={(e) => setFormData(prev => ({ ...prev, db_level: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            placeholder="مثال: -12 dB"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            صوت الشيخ عموما
+          </label>
+          <select
+            value={formData.sheikh_voice_quality}
+            onChange={(e) => setFormData(prev => ({ ...prev, sheikh_voice_quality: e.target.value as VoiceQuality }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          >
+            <option value="">اختر جودة الصوت</option>
+            {Object.values(VoiceQuality).map(quality => (
+              <option key={quality} value={quality}>{quality}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            صوت السائل او المشارك
+          </label>
+          <select
+            value={formData.questioner_voice_quality}
+            onChange={(e) => setFormData(prev => ({ ...prev, questioner_voice_quality: e.target.value as VoiceQuality }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          >
+            <option value="">اختر جودة الصوت</option>
+            {Object.values(VoiceQuality).map(quality => (
+              <option key={quality} value={quality}>{quality}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            نوع التصنيف الذي يغلب على اكثر الشريط
+          </label>
+          <select
+            value={formData.dominant_classification_type}
+            onChange={(e) => setFormData(prev => ({ ...prev, dominant_classification_type: e.target.value as DominantClassificationType }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          >
+            <option value="">اختر نوع التصنيف</option>
+            {Object.values(DominantClassificationType).map(type => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            نوع الفن الذي يغلب على الشريط
+          </label>
+          <select
+            value={formData.dominant_art_type}
+            onChange={(e) => setFormData(prev => ({ ...prev, dominant_art_type: e.target.value as DominantArtType }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          >
+            <option value="">اختر نوع الفن</option>
+            {Object.values(DominantArtType).map(type => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            كم عدد المتكلمين مع الشيخ
+          </label>
+          <select
+            value={formData.speakers_count}
+            onChange={(e) => setFormData(prev => ({ ...prev, speakers_count: e.target.value as SpeakersCount }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          >
+            <option value="">اختر العدد</option>
+            {Object.values(SpeakersCount).map(count => (
+              <option key={count} value={count}>{count}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            من هو المشارك مع الشيخ في الكلام
+          </label>
+          <select
+            value={formData.participant_with_sheikh}
+            onChange={(e) => setFormData(prev => ({ ...prev, participant_with_sheikh: e.target.value as ParticipantWithSheikh }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          >
+            <option value="">اختر المشارك</option>
+            {Object.values(ParticipantWithSheikh).map(participant => (
+              <option key={participant} value={participant}>{participant}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            تصنيف المادة بعد دراستها
+          </label>
+          <select
+            value={formData.material_classification_after_study}
+            onChange={(e) => setFormData(prev => ({ ...prev, material_classification_after_study: e.target.value as MaterialClassificationAfterStudy }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          >
+            <option value="">اختر التصنيف</option>
+            {Object.values(MaterialClassificationAfterStudy).map(classification => (
+              <option key={classification} value={classification}>{classification}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            هذه المادة تصلح لان توضع ضمن فئة
+          </label>
+          <select
+            value={formData.material_category_classification}
+            onChange={(e) => setFormData(prev => ({ ...prev, material_category_classification: e.target.value as MaterialCategoryClassification }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+          >
+            <option value="">اختر الفئة</option>
+            {Object.values(MaterialCategoryClassification).map(category => (
+              <option key={category} value={category}>{category}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Boolean Fields */}
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700">
+          هل المتكلم الشيخ فقط ام يوجد اخرون؟
+        </label>
+        <div className="flex items-center gap-4">
+          <label className="flex items-center">
+            <input
+              type="radio"
+              name="is_sheikh_only_speaker"
+              checked={formData.is_sheikh_only_speaker === true}
+              onChange={() => setFormData(prev => ({ ...prev, is_sheikh_only_speaker: true }))}
+              className="mr-2"
+            />
+            الشيخ فقط
+          </label>
+          <label className="flex items-center">
+            <input
+              type="radio"
+              name="is_sheikh_only_speaker"
+              checked={formData.is_sheikh_only_speaker === false}
+              onChange={() => setFormData(prev => ({ ...prev, is_sheikh_only_speaker: false }))}
+              className="mr-2"
+            />
+            يوجد آخرون
+          </label>
+        </div>
+      </div>
+
+      {/* Text Areas */}
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700">
+          ملاحظات بعد الدراسة الصوتية
+        </label>
+        <textarea
+          value={formData.study_notes}
+          onChange={(e) => setFormData(prev => ({ ...prev, study_notes: e.target.value }))}
           rows={4}
           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
-          placeholder="أدخل نص تفريغ الشريط هنا..."
+          placeholder="أدخل الملاحظات..."
+        />
+      </div>
+
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700">
+          توصيات بعد الدراسة الصوتية
+        </label>
+        <textarea
+          value={formData.study_recommendations}
+          onChange={(e) => setFormData(prev => ({ ...prev, study_recommendations: e.target.value }))}
+          rows={4}
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+          placeholder="أدخل التوصيات..."
         />
       </div>
     </div>
@@ -410,66 +759,179 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
           <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-            <Users className="w-4 h-4" />
-            المكلف بالتحرير الصوتي
+            <Link className="w-4 h-4" />
+            رابط المادة المحررة صوتيا
           </label>
-          <select
-            value={formData.editing_assignee}
-            onChange={(e) => setFormData(prev => ({ ...prev, editing_assignee: e.target.value }))}
+          <input
+            type="url"
+            value={formData.edited_material_link}
+            onChange={(e) => setFormData(prev => ({ ...prev, edited_material_link: e.target.value }))}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-          >
-            <option value="">اختر المكلف بالتحرير</option>
-            {assigneeOptions.map(assignee => (
-              <option key={assignee} value={assignee}>{assignee}</option>
-            ))}
-          </select>
+            placeholder="https://example.com/edited-material"
+          />
         </div>
 
         <div className="space-y-2">
           <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
             <Clock className="w-4 h-4" />
-            طول المادة بعد التحرير الصوتي
+            الطول الكلي بعد التحرير الصوتي
           </label>
           <input
             type="text"
-            value={formData.duration_after_editing}
-            onChange={(e) => setFormData(prev => ({ ...prev, duration_after_editing: e.target.value }))}
+            value={formData.duration_after_editing_full}
+            onChange={(e) => setFormData(prev => ({ ...prev, duration_after_editing_full: e.target.value }))}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            placeholder="مثال: 01:12:45"
+            placeholder="hh:mm:ss"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+            <Users className="w-4 h-4" />
+            اسم المكلف بتحرير المادة صوتيا
+          </label>
+          <input
+            type="text"
+            value={formData.editing_assignee_name}
+            onChange={(e) => setFormData(prev => ({ ...prev, editing_assignee_name: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            placeholder="اسم المكلف بالتحرير"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            نوع الشوشرة
+          </label>
+          <select
+            value={formData.noise_type_detailed}
+            onChange={(e) => setFormData(prev => ({ ...prev, noise_type_detailed: e.target.value as NoiseTypeDetailed }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          >
+            <option value="">اختر نوع الشوشرة</option>
+            {Object.values(NoiseTypeDetailed).map(type => (
+              <option key={type} value={type}>{type}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            تم إزالة الشوشرة
+          </label>
+          <select
+            value={formData.noise_removal_status}
+            onChange={(e) => setFormData(prev => ({ ...prev, noise_removal_status: e.target.value as NoiseRemovalStatus }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          >
+            <option value="">اختر حالة الإزالة</option>
+            {Object.values(NoiseRemovalStatus).map(status => (
+              <option key={status} value={status}>{status}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            السائل يمكن استبداله
+          </label>
+          <select
+            value={formData.questioner_replacement_difficulty}
+            onChange={(e) => setFormData(prev => ({ ...prev, questioner_replacement_difficulty: e.target.value as QuestionerReplacementDifficulty }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          >
+            <option value="">اختر مستوى الصعوبة</option>
+            {Object.values(QuestionerReplacementDifficulty).map(difficulty => (
+              <option key={difficulty} value={difficulty}>{difficulty}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            مجلس الشيخ
+          </label>
+          <select
+            value={formData.sheikh_session_status}
+            onChange={(e) => setFormData(prev => ({ ...prev, sheikh_session_status: e.target.value as SheikhSessionStatus }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          >
+            <option value="">اختر حالة المجلس</option>
+            {Object.values(SheikhSessionStatus).map(status => (
+              <option key={status} value={status}>{status}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            عدد الأشرطة التي تتبع بعضها
+          </label>
+          <input
+            type="number"
+            value={formData.related_tapes_count}
+            onChange={(e) => setFormData(prev => ({ ...prev, related_tapes_count: parseInt(e.target.value) || 0 }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            min="0"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            صوت الشيخ بعد التحرير
+          </label>
+          <select
+            value={formData.sheikh_voice_after_editing}
+            onChange={(e) => setFormData(prev => ({ ...prev, sheikh_voice_after_editing: e.target.value as VoiceQuality }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          >
+            <option value="">اختر جودة الصوت</option>
+            {Object.values(VoiceQuality).map(quality => (
+              <option key={quality} value={quality}>{quality}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            عدد المقاطع الصوتية المستخرجة
+          </label>
+          <input
+            type="number"
+            value={formData.extracted_clips_count}
+            onChange={(e) => setFormData(prev => ({ ...prev, extracted_clips_count: parseInt(e.target.value) || 0 }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            min="0"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            رقم ارشيفي كمادة جاري العمل عليها
+          </label>
+          <input
+            type="text"
+            value={formData.archive_work_number}
+            onChange={(e) => setFormData(prev => ({ ...prev, archive_work_number: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+            placeholder="رقم الأرشيف"
           />
         </div>
       </div>
 
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-          <Zap className="w-4 h-4" />
-          نوع الشوشرة
-        </label>
-        <select
-          value={formData.noise_type}
-          onChange={(e) => setFormData(prev => ({ ...prev, noise_type: e.target.value as NoiseType }))}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-        >
-          <option value="">اختر نوع الشوشرة</option>
-          {Object.values(NoiseType).map(type => (
-            <option key={type} value={type}>{type}</option>
-          ))}
-        </select>
-      </div>
-
+      {/* Boolean Fields */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-            <AlertCircle className="w-4 h-4" />
-            يوجد ماركات تحتاج إزالة محتوى
+          <label className="block text-sm font-medium text-gray-700">
+            تم إضافة ماركات
           </label>
           <div className="flex items-center gap-4">
             <label className="flex items-center">
               <input
                 type="radio"
-                name="has_content_markers"
-                checked={formData.has_content_markers === true}
-                onChange={() => setFormData(prev => ({ ...prev, has_content_markers: true }))}
+                name="markers_added"
+                checked={formData.markers_added === true}
+                onChange={() => setFormData(prev => ({ ...prev, markers_added: true }))}
                 className="mr-2"
               />
               نعم
@@ -477,9 +939,9 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
             <label className="flex items-center">
               <input
                 type="radio"
-                name="has_content_markers"
-                checked={formData.has_content_markers === false}
-                onChange={() => setFormData(prev => ({ ...prev, has_content_markers: false }))}
+                name="markers_added"
+                checked={formData.markers_added === false}
+                onChange={() => setFormData(prev => ({ ...prev, markers_added: false }))}
                 className="mr-2"
               />
               لا
@@ -488,17 +950,16 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
         </div>
 
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-            <Tag className="w-4 h-4" />
-            يوجد ماركات
+          <label className="block text-sm font-medium text-gray-700">
+            تم وضع علامات تحتاج الى مراجعة وإزالة
           </label>
           <div className="flex items-center gap-4">
             <label className="flex items-center">
               <input
                 type="radio"
-                name="has_markers"
-                checked={formData.has_markers === true}
-                onChange={() => setFormData(prev => ({ ...prev, has_markers: true }))}
+                name="review_markers_added"
+                checked={formData.review_markers_added === true}
+                onChange={() => setFormData(prev => ({ ...prev, review_markers_added: true }))}
                 className="mr-2"
               />
               نعم
@@ -506,15 +967,57 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
             <label className="flex items-center">
               <input
                 type="radio"
-                name="has_markers"
-                checked={formData.has_markers === false}
-                onChange={() => setFormData(prev => ({ ...prev, has_markers: false }))}
+                name="review_markers_added"
+                checked={formData.review_markers_added === false}
+                onChange={() => setFormData(prev => ({ ...prev, review_markers_added: false }))}
                 className="mr-2"
               />
               لا
             </label>
           </div>
         </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            المدة تحتاج الى استبدال السائل
+          </label>
+          <div className="flex items-center gap-4">
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="needs_questioner_replacement"
+                checked={formData.needs_questioner_replacement === true}
+                onChange={() => setFormData(prev => ({ ...prev, needs_questioner_replacement: true }))}
+                className="mr-2"
+              />
+              نعم
+            </label>
+            <label className="flex items-center">
+              <input
+                type="radio"
+                name="needs_questioner_replacement"
+                checked={formData.needs_questioner_replacement === false}
+                onChange={() => setFormData(prev => ({ ...prev, needs_questioner_replacement: false }))}
+                className="mr-2"
+              />
+              لا
+            </label>
+          </div>
+        </div>
+      </div>
+
+      {/* Text Fields */}
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700">
+          اقتراح العنوان المناسب للمجلس
+        </label>
+        <input
+          type="text"
+          value={formData.suggested_session_title}
+          onChange={(e) => setFormData(prev => ({ ...prev, suggested_session_title: e.target.value }))}
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          placeholder="العنوان المقترح للمجلس"
+        />
       </div>
     </div>
   );
@@ -524,37 +1027,101 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="space-y-2">
           <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-            <CheckCircle className="w-4 h-4" />
-            التقييم من ناحية إمكانية البث
+            <Link className="w-4 h-4" />
+            رابط المادة الجاهزة للبث
           </label>
-          <select
-            value={formData.broadcast_evaluation}
-            onChange={(e) => setFormData(prev => ({ ...prev, broadcast_evaluation: e.target.value as BroadcastEvaluation }))}
+          <input
+            type="url"
+            value={formData.broadcast_ready_link}
+            onChange={(e) => setFormData(prev => ({ ...prev, broadcast_ready_link: e.target.value }))}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          >
-            <option value="">اختر التقييم</option>
-            {Object.values(BroadcastEvaluation).map(evaluation => (
-              <option key={evaluation} value={evaluation}>{evaluation}</option>
-            ))}
-          </select>
+            placeholder="https://example.com/broadcast-ready"
+          />
         </div>
 
         <div className="space-y-2">
           <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
-            <Star className="w-4 h-4" />
-            تقييم المادة (من 1 إلى 5)
+            <Clock className="w-4 h-4" />
+            الطول الكلي بعد اعدادها للبث - بالمقدمات
           </label>
-          <select
-            value={formData.material_rating}
-            onChange={(e) => setFormData(prev => ({ ...prev, material_rating: parseInt(e.target.value) }))}
+          <input
+            type="text"
+            value={formData.duration_with_intro}
+            onChange={(e) => setFormData(prev => ({ ...prev, duration_with_intro: e.target.value }))}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          >
-            <option value={0}>اختر التقييم</option>
-            {[1, 2, 3, 4, 5].map(rating => (
-              <option key={rating} value={rating}>{rating}</option>
-            ))}
-          </select>
+            placeholder="hh:mm:ss"
+          />
         </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+            <Users className="w-4 h-4" />
+            اسم المكلف باعتمادها كجاهز للبث
+          </label>
+          <input
+            type="text"
+            value={formData.broadcast_approval_assignee}
+            onChange={(e) => setFormData(prev => ({ ...prev, broadcast_approval_assignee: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            placeholder="اسم المكلف بالاعتماد"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">
+            في حال كونها موسمية فإن الموسم الذي تلحق به
+          </label>
+          <input
+            type="text"
+            value={formData.seasonal_category}
+            onChange={(e) => setFormData(prev => ({ ...prev, seasonal_category: e.target.value }))}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+            placeholder="الموسم المناسب"
+          />
+        </div>
+      </div>
+
+      {/* Boolean Field */}
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700">
+          تم اعتمادها
+        </label>
+        <div className="flex items-center gap-4">
+          <label className="flex items-center">
+            <input
+              type="radio"
+              name="is_approved_for_broadcast"
+              checked={formData.is_approved_for_broadcast === true}
+              onChange={() => setFormData(prev => ({ ...prev, is_approved_for_broadcast: true }))}
+              className="mr-2"
+            />
+            نعم
+          </label>
+          <label className="flex items-center">
+            <input
+              type="radio"
+              name="is_approved_for_broadcast"
+              checked={formData.is_approved_for_broadcast === false}
+              onChange={() => setFormData(prev => ({ ...prev, is_approved_for_broadcast: false }))}
+              className="mr-2"
+            />
+            لا
+          </label>
+        </div>
+      </div>
+
+      {/* Text Area */}
+      <div className="space-y-2">
+        <label className="block text-sm font-medium text-gray-700">
+          تم ايقافها لأسباب وهي
+        </label>
+        <textarea
+          value={formData.suspension_reasons}
+          onChange={(e) => setFormData(prev => ({ ...prev, suspension_reasons: e.target.value }))}
+          rows={4}
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none"
+          placeholder="أدخل أسباب الإيقاف إن وجدت..."
+        />
       </div>
 
       <div className="bg-orange-50 border border-orange-200 rounded-lg p-4">
