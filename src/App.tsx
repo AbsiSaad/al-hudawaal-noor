@@ -404,7 +404,7 @@ function AppContent() {
           </div>
 
           {/* Main Content */}
-          <div className="flex-1 animate-fade-in-up">
+          <div className="flex-1 animate-fade-in-up main-content">
             {currentView === 'dashboard' && (
               <div className="animate-fade-in-up">
                 <Dashboard tapes={tapes} />
@@ -414,6 +414,7 @@ function AppContent() {
             {currentView === 'search' && (
               <div className="space-y-6 animate-fade-in-up">
                 <SearchFiltersComponent
+                  className="page-card"
                   filters={searchFilters}
                   onFiltersChange={setSearchFilters}
                   onClearFilters={() => setSearchFilters({})}
@@ -421,7 +422,7 @@ function AppContent() {
                 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 stagger-animation">
                   {filteredTapes.map((tape) => (
-                    <div key={tape.id} className="card-interactive">
+                    <div key={tape.id} className="card-interactive page-card">
                       <TapeCard
                       tape={tape}
                       onViewDetails={setSelectedTape}
@@ -456,7 +457,7 @@ function AppContent() {
                 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 stagger-animation">
                   {tapes.map((tape) => (
-                    <div key={tape.id} className="card-interactive">
+                    <div key={tape.id} className="card-interactive page-card">
                       <TapeCard
                       tape={tape}
                       onViewDetails={setSelectedTape}
