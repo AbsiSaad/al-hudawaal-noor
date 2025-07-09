@@ -267,7 +267,7 @@ function AppContent() {
       )}
 
       {/* Header */}
-      <header className="glass-effect shadow-sm border-b border-slate-200/50 animate-slide-in-left relative" style={{ zIndex: 10 }}>
+      <header className="glass-effect shadow-lg border-b border-slate-200/50 animate-slide-in-left sticky top-0 backdrop-blur-xl bg-white/95" style={{ zIndex: 100 }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3 animate-fade-in-up">
@@ -281,12 +281,8 @@ function AppContent() {
             </div>
             
             <div className="flex items-center gap-4 animate-slide-in-right">
-              {/* User Menu */}
-              <div className="user-menu-button">
-                <UserMenu />
-              </div>
-              
-              <div className="flex items-center gap-2">
+              {/* Export buttons - hidden on mobile */}
+              <div className="hidden md:flex items-center gap-2">
                 <button
                   onClick={() => handleExport('pdf')}
                   className="px-4 py-2 text-sm text-slate-700 bg-white/90 backdrop-blur-sm rounded-lg hover:bg-red-50 hover:text-red-600 transition-all duration-200 flex items-center gap-2 border border-slate-200 shadow-sm hover-lift"
@@ -303,6 +299,7 @@ function AppContent() {
                 </button>
               </div>
               
+              {/* Add tape button - responsive */}
               <button
                 onClick={() => setShowExcelImport(true)}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 flex items-center gap-2 shadow-md hover-lift"
@@ -318,6 +315,11 @@ function AppContent() {
                 <Plus className="w-4 h-4" />
                 إضافة شريط
               </button>
+              
+              {/* User Menu */}
+              <div className="user-menu-button">
+                <UserMenu />
+              </div>
             </div>
           </div>
         </div>
@@ -328,11 +330,6 @@ function AppContent() {
           {/* Sidebar */}
           <div className="w-64 flex-shrink-0 animate-slide-in-left">
             <nav className="space-y-2 stagger-animation">
-              {/* User Menu at top of sidebar */}
-              <div className="mb-4">
-                <UserMenu />
-              </div>
-              
               {/* Dashboard button */}
               <button
                 onClick={() => setCurrentView('dashboard')}
@@ -352,28 +349,6 @@ function AppContent() {
                     : 'bg-slate-200 text-slate-700'
                 }`}>
                   {tapes.length}
-                </span>
-              </button>
-              
-              {/* Settings button */}
-              <button
-                onClick={() => setCurrentView('settings')}
-                className={`sidebar-item w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-300 hover-lift ${
-                  currentView === 'settings'
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 active animate-glow shadow-emerald'
-                    : 'text-slate-700 hover:bg-white/70 hover-glow glass-effect'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Settings className={`w-5 h-5 ${currentView === 'settings' ? 'animate-pulse-soft' : ''}`} />
-                  <span className="font-medium">الإعدادات</span>
-                </div>
-                <span className={`text-xs px-2 py-1 rounded-full animate-scale-in hover-scale ${
-                  currentView === 'settings' 
-                    ? 'bg-emerald-200 text-emerald-800' 
-                    : 'bg-slate-200 text-slate-700'
-                }`}>
-                  <Settings className="w-3 h-3" />
                 </span>
               </button>
               
@@ -400,6 +375,28 @@ function AppContent() {
                   </span>
                 </button>
               ))}
+              
+              {/* Settings button */}
+              <button
+                onClick={() => setCurrentView('settings')}
+                className={`sidebar-item w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-300 hover-lift ${
+                  currentView === 'settings'
+                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 active animate-glow shadow-emerald'
+                    : 'text-slate-700 hover:bg-white/70 hover-glow glass-effect'
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <Settings className={`w-5 h-5 ${currentView === 'settings' ? 'animate-pulse-soft' : ''}`} />
+                  <span className="font-medium">الإعدادات</span>
+                </div>
+                <span className={`text-xs px-2 py-1 rounded-full animate-scale-in hover-scale ${
+                  currentView === 'settings' 
+                    ? 'bg-emerald-200 text-emerald-800' 
+                    : 'bg-slate-200 text-slate-700'
+                }`}>
+                  <Settings className="w-3 h-3" />
+                </span>
+              </button>
             </nav>
           </div>
 

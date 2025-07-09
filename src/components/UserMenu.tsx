@@ -171,7 +171,7 @@ export const UserMenu: React.FC = () => {
       <button
         ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-3 px-3 py-2 glass-effect rounded-xl hover:bg-white hover:shadow-lg transition-all duration-300 border border-slate-200/50 hover-lift hover-glow group"
+        className="flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-2 glass-effect rounded-xl hover:bg-white hover:shadow-lg transition-all duration-300 border border-slate-200/50 hover-lift hover-glow group"
         aria-label="قائمة المستخدم"
         aria-expanded={isOpen}
       >
@@ -180,9 +180,9 @@ export const UserMenu: React.FC = () => {
         </div>
         <div className="text-right hidden sm:block">
           <p className="text-sm font-semibold gradient-text truncate max-w-32">{getUserDisplayName()}</p>
-          <p className="text-xs text-slate-500 truncate max-w-32">{user.email}</p>
+          <p className="text-xs text-slate-500 truncate max-w-24 lg:max-w-32">{user.email}</p>
         </div>
-        <ChevronDown className={`w-4 h-4 text-slate-500 transition-all duration-300 ${isOpen ? 'rotate-180 text-emerald-600' : 'group-hover:text-emerald-600'}`} />
+        <ChevronDown className={`w-3 h-3 sm:w-4 sm:h-4 text-slate-500 transition-all duration-300 ${isOpen ? 'rotate-180 text-emerald-600' : 'group-hover:text-emerald-600'}`} />
       </button>
 
       {isOpen && (

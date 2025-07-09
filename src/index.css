@@ -1,3 +1,19 @@
+/* Mobile-first responsive design */
+@media (max-width: 768px) {
+  .navbar-mobile {
+    padding: 0.5rem 1rem;
+  }
+  
+  .navbar-mobile .flex {
+    gap: 0.5rem;
+  }
+  
+  .navbar-mobile button {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -845,7 +861,7 @@ input[type="text"]:focus, input[type="url"]:focus, textarea:focus, select:focus 
 
 /* Header elements */
 header {
-  z-index: 10 !important;
+  z-index: 100 !important;
 }
 
 /* Enhanced scrollbar for user menu */
@@ -868,10 +884,40 @@ header {
   background: linear-gradient(to bottom, #94a3b8, #64748b);
 }
 
+/* Navbar improvements */
+.navbar-glass {
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.5) !important;
+  box-shadow: 
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Sticky navbar */
+.navbar-sticky {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 100 !important;
+}
+
 /* Dark mode support */
 @media (prefers-color-scheme: dark) {
   .loading-skeleton {
     background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%);
+  }
+}
+
+/* Responsive navbar adjustments */
+@media (max-width: 640px) {
+  .navbar-responsive {
+    padding: 0.75rem 1rem;
+  }
+  
+  .navbar-responsive h1 {
+    font-size: 1.125rem;
   }
 }
 
