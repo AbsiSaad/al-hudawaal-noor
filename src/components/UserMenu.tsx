@@ -89,6 +89,8 @@ export const UserMenu: React.FC = () => {
       )}
 
       {isOpen && (
+          )
+          }
         <div className="contents">
           {/* User Info Header */}
           <div className="p-4 bg-gradient-to-r from-emerald-50 to-blue-50 border-b border-slate-200">
