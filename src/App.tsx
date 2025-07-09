@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus, Download, BarChart3, Search, Archive, BookOpen } from 'lucide-react';
 import { TapeForm } from './components/TapeForm';
 import { TapeCard } from './components/TapeCard';
