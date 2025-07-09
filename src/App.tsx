@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Plus, Download, BarChart3, Search, Archive, BookOpen, CheckCircle, AlertCircle, Upload } from 'lucide-react';
+import { Plus, Download, BarChart3, Search, Archive, BookOpen, CheckCircle, AlertCircle, Upload, LogIn } from 'lucide-react';
 import { TapeForm } from './components/TapeForm';
 import { TapeCard } from './components/TapeCard';
 import { TapeDetails } from './components/TapeDetails';
@@ -8,6 +8,9 @@ import { DeleteConfirmDialog } from './components/DeleteConfirmDialog';
 import { SearchFiltersComponent } from './components/SearchFilters';
 import { Dashboard } from './components/Dashboard';
 import { ExcelImport } from './components/ExcelImport';
+import { AuthProvider } from './contexts/AuthContext';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { UserMenu } from './components/UserMenu';
 import { useTapes } from './hooks/useTapes';
 import { Tape, SearchFilters } from './types/Tape';
 import { exportTapesPDF, exportTapesExcel, exportFilteredData, exportDashboardAnalytics } from './utils/exportUtils';
@@ -15,6 +18,16 @@ import { exportTapesPDF, exportTapesExcel, exportFilteredData, exportDashboardAn
 type View = 'dashboard' | 'tapes' | 'search';
 
 function App() {
+  return (
+    <AuthProvider>
+      <ProtectedRoute>
+        <AppContent />
+      </ProtectedRoute>
+    </AuthProvider>
+  );
+}
+
+function AppContent() {
   const { tapes, loading, error, addTape, addTapeWithDuplicateHandling, updateTape, deleteTape, filterTapes } = useTapes();
   const [currentView, setCurrentView] = useState<View>('dashboard');
   const [showTapeForm, setShowTapeForm] = useState(false);
@@ -267,6 +280,8 @@ function App() {
             </div>
             
             <div className="flex items-center gap-4 animate-slide-in-right">
+              <UserMenu />
+              
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleExport('pdf')}
