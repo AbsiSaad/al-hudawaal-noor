@@ -12,6 +12,7 @@ type FormSection = 'general' | 'study' | 'editing' | 'broadcast';
 
 export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<FormSection>('general');
   const [formData, setFormData] = useState({
@@ -1154,14 +1155,36 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl h-[90vh] overflow-hidden flex">
-        {/* Sidebar */}
+        <div className={`${sidebarCollapsed ? 'w-20' : 'w-80'} bg-gradient-to-b from-slate-50 to-blue-50 border-r border-slate-200 flex flex-col flex-shrink-0 animate-slide-in-right transition-all duration-300`}>
         <div className="w-80 bg-gray-50 border-r border-gray-200 flex flex-col flex-shrink-0">
           <div className="p-6 border-b border-gray-200 flex-shrink-0">
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Plus className="w-5 h-5 text-green-600" />
-              إضافة شريط جديد
-            </h2>
-            <p className="text-sm text-gray-600 mt-1">املأ البيانات في الأقسام التالية</p>
+            <div className="flex items-center justify-between">
+              {!sidebarCollapsed && (
+                <div>
+                  <h2 className="text-xl font-bold gradient-text flex items-center gap-2">
+                    <Plus className="w-5 h-5 text-emerald-600 animate-pulse-soft" />
+                    إضافة شريط جديد
+                  </h2>
+                  <p className="text-sm text-slate-600 mt-1 animate-fade-in">املأ البيانات في الأقسام التالية</p>
+                </div>
+              )}
+              <button
+                onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                className="p-2 hover:bg-slate-200 rounded-lg transition-all duration-300 hover-scale"
+                title={sidebarCollapsed ? 'توسيع الشريط الجانبي' : 'طي الشريط الجانبي'}
+              >
+                <div className={`transform transition-transform duration-300 ${sidebarCollapsed ? 'rotate-180' : ''}`}>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                  </svg>
+                </div>
+              </button>
+            </div>
+            {sidebarCollapsed && (
+              <div className="text-center mt-2">
+                <Plus className="w-6 h-6 text-emerald-600 animate-pulse-soft mx-auto" />
+              </div>
+            )}
           </div>
 
           <div className="flex-1 p-4 space-y-2 overflow-y-auto">
@@ -1174,45 +1197,55 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
                 <button
                   key={section.id}
                   onClick={() => setActiveSection(section.id)}
-                  className={`w-full text-right p-4 rounded-lg transition-all duration-200 ${
+                  className={`w-full ${sidebarCollapsed ? 'p-3' : 'text-right p-4'} rounded-xl transition-all duration-300 hover-lift group ${
                     isActive
                       ? 'bg-white shadow-md border-2 border-blue-200'
                       : 'hover:bg-white hover:shadow-sm'
                   }`}
+                  title={sidebarCollapsed ? section.title : ''}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className={`flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3'}`}>
                     <div className={`p-2 rounded-lg ${section.color}`}>
                       <Icon className="w-5 h-5" />
                     </div>
-                    <div className="flex-1">
-                      <div className="flex items-center justify-between">
-                        <h3 className="font-medium text-gray-900">{section.title}</h3>
-                        {isCompleted && (
-                          <CheckCircle className="w-4 h-4 text-green-600" />
-                        )}
+                    {!sidebarCollapsed && (
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between">
+                          <h3 className="font-medium text-slate-900 animate-slide-in-right">{section.title}</h3>
+                          {isCompleted && (
+                            <CheckCircle className="w-4 h-4 text-emerald-600 animate-bounce-in" />
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-600 mt-1 animate-fade-in">{section.description}</p>
                       </div>
-                      <p className="text-xs text-gray-600 mt-1">{section.description}</p>
-                    </div>
+                    )}
+                    {sidebarCollapsed && isCompleted && (
+                      <div className="absolute -top-1 -right-1">
+                        <CheckCircle className="w-4 h-4 text-emerald-600 animate-bounce-in bg-white rounded-full" />
+                      </div>
+                    )}
                   </div>
                 </button>
               );
             })}
           </div>
 
-          <div className="p-4 border-t border-gray-200 flex-shrink-0">
-            <div className="flex items-center justify-between text-sm text-gray-600">
-              <span>التقدم</span>
-              <span>{sections.filter(s => getCompletionStatus(s.id)).length}/{sections.length}</span>
+          {!sidebarCollapsed && (
+            <div className="p-4 border-b border-slate-200 flex-shrink-0 animate-fade-in">
+              <div className="flex items-center justify-between text-sm text-slate-600 mb-2">
+                <span>التقدم الإجمالي</span>
+                <span>{sections.filter(s => getCompletionStatus(s.id)).length}/{sections.length}</span>
+              </div>
+              <div className="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div
+                  className="bg-emerald-gradient h-2 rounded-full transition-all duration-500 progress-bar"
+                  style={{
+                    width: `${(sections.filter(s => getCompletionStatus(s.id)).length / sections.length) * 100}%`
+                  }}
+                />
+              </div>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
-              <div
-                className="bg-green-600 h-2 rounded-full transition-all duration-300"
-                style={{
-                  width: `${(sections.filter(s => getCompletionStatus(s.id)).length / sections.length) * 100}%`
-                }}
-              />
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Main Content */}
@@ -1230,22 +1263,24 @@ export const TapeForm: React.FC<TapeFormProps> = ({ onSubmit, onCancel }) => {
                       </div>
                       <div>
                         <h3 className="text-lg font-semibold text-gray-900">
-                          {currentSection?.title}
-                        </h3>
-                        <p className="text-sm text-gray-600">{currentSection?.description}</p>
-                      </div>
-                    </>
+          {!sidebarCollapsed && (
+            <div className="p-4 border-t border-slate-200 bg-gradient-to-r from-emerald-50 to-blue-50 flex-shrink-0 animate-fade-in">
+              <div className="grid grid-cols-2 gap-3 text-center">
+                <div className="p-2 bg-white/60 rounded-lg hover-scale transition-all duration-300">
+                  <div className="text-lg font-bold text-emerald-600 animate-scale-in">
+                    {sections.filter(s => getCompletionStatus(s.id)).length}
+                  </div>
+                  <div className="text-xs text-slate-600">مكتمل</div>
                   );
-                })()}
-              </div>
-              <button
-                onClick={onCancel}
-                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                <div className="p-2 bg-white/60 rounded-lg hover-scale transition-all duration-300">
+                  <div className="text-lg font-bold text-blue-600 animate-scale-in">
+                    {sections.length - sections.filter(s => getCompletionStatus(s.id)).length}
+                  </div>
+                  <div className="text-xs text-slate-600">متبقي</div>
               >
-                <X className="w-5 h-5 text-gray-500" />
               </button>
             </div>
-          </div>
+          )}
 
           <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
             <div className="flex-1 p-6 overflow-y-auto">
