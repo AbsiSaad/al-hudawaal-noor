@@ -1,6 +1,3 @@
-Here's the fixed version with all missing closing brackets added:
-
-```typescript
                         {currentSection?.title}
                         </h3>
                         <p className="text-sm text-gray-600">{currentSection?.description}</p>
