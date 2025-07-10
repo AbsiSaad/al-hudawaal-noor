@@ -34,6 +34,7 @@ function App() {
 function AppContent() {
   const { tapes, loading, error, addTape, addTapeWithDuplicateHandling, updateTape, deleteTape, filterTapes } = useTapes();
   const [currentView, setCurrentView] = useState<View>('dashboard');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [showTapeForm, setShowTapeForm] = useState(false);
   const [showExcelImport, setShowExcelImport] = useState(false);
   const [editingTape, setEditingTape] = useState<Tape | null>(null);
@@ -358,74 +359,98 @@ function AppContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex gap-8">
           {/* Sidebar */}
-          <div className="w-64 flex-shrink-0 animate-slide-in-left">
+          <div className={`${sidebarCollapsed ? 'w-16' : 'w-64'} flex-shrink-0 animate-slide-in-left transition-all duration-300`}>
+            {/* Sidebar Toggle Button */}
+            <div className="mb-4">
+              <button
+                onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                className="w-full flex items-center justify-center p-3 text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all duration-300 hover-lift"
+                title={sidebarCollapsed ? 'توسيع الشريط الجانبي' : 'طي الشريط الجانبي'}
+              >
+                <div className={`transform transition-transform duration-300 ${sidebarCollapsed ? 'rotate-180' : ''}`}>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 19l-7-7 7-7m8 14l-7-7 7-7" />
+                  </svg>
+                </div>
+              </button>
+            </div>
+            
             <nav className="space-y-2 stagger-animation">
               {/* Dashboard button */}
               <button
                 onClick={() => setCurrentView('dashboard')}
-                className={`sidebar-item w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-300 hover-lift ${
+                className={`sidebar-item w-full flex items-center ${sidebarCollapsed ? 'justify-center px-3' : 'justify-between px-4'} py-3 rounded-lg transition-all duration-300 hover-lift ${
                   currentView === 'dashboard'
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 active animate-glow shadow-emerald'
                     : 'text-slate-700 hover:bg-white/70 hover-glow glass-effect'
                 }`}
+                title={sidebarCollapsed ? 'لوحة التحكم' : ''}
               >
                 <div className="flex items-center gap-3">
                   <BarChart3 className={`w-5 h-5 ${currentView === 'dashboard' ? 'animate-pulse-soft' : ''}`} />
-                  <span className="font-medium">لوحة التحكم</span>
+                  {!sidebarCollapsed && <span className="font-medium">لوحة التحكم</span>}
                 </div>
-                <span className={`text-xs px-2 py-1 rounded-full animate-scale-in hover-scale ${
-                  currentView === 'dashboard' 
-                    ? 'bg-emerald-200 text-emerald-800' 
-                    : 'bg-slate-200 text-slate-700'
-                }`}>
-                  {tapes.length}
-                </span>
+                {!sidebarCollapsed && (
+                  <span className={`text-xs px-2 py-1 rounded-full animate-scale-in hover-scale ${
+                    currentView === 'dashboard' 
+                      ? 'bg-emerald-200 text-emerald-800' 
+                      : 'bg-slate-200 text-slate-700'
+                  }`}>
+                    {tapes.length}
+                  </span>
+                )}
               </button>
               
               {navItems.map((item) => (
                 <button
                   key={item.id}
                   onClick={() => setCurrentView(item.id as View)}
-                  className={`sidebar-item w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-300 hover-lift ${
+                  className={`sidebar-item w-full flex items-center ${sidebarCollapsed ? 'justify-center px-3' : 'justify-between px-4'} py-3 rounded-lg transition-all duration-300 hover-lift ${
                     currentView === item.id
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 active animate-glow shadow-emerald'
                       : 'text-slate-700 hover:bg-white/70 hover-glow glass-effect'
                   }`}
+                  title={sidebarCollapsed ? item.label : ''}
                 >
                   <div className="flex items-center gap-3">
                     <item.icon className={`w-5 h-5 ${currentView === item.id ? 'animate-pulse-soft' : ''}`} />
-                    <span className="font-medium">{item.label}</span>
+                    {!sidebarCollapsed && <span className="font-medium">{item.label}</span>}
                   </div>
-                  <span className={`text-xs px-2 py-1 rounded-full animate-scale-in hover-scale ${
-                    currentView === item.id 
-                      ? 'bg-emerald-200 text-emerald-800' 
-                      : 'bg-slate-200 text-slate-700'
-                  }`}>
-                    {item.count}
-                  </span>
+                  {!sidebarCollapsed && (
+                    <span className={`text-xs px-2 py-1 rounded-full animate-scale-in hover-scale ${
+                      currentView === item.id 
+                        ? 'bg-emerald-200 text-emerald-800' 
+                        : 'bg-slate-200 text-slate-700'
+                    }`}>
+                      {item.count}
+                    </span>
+                  )}
                 </button>
               ))}
               
               {/* Settings button */}
               <button
                 onClick={() => setCurrentView('settings')}
-                className={`sidebar-item w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all duration-300 hover-lift ${
+                className={`sidebar-item w-full flex items-center ${sidebarCollapsed ? 'justify-center px-3' : 'justify-between px-4'} py-3 rounded-lg transition-all duration-300 hover-lift ${
                   currentView === 'settings'
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 active animate-glow shadow-emerald'
                     : 'text-slate-700 hover:bg-white/70 hover-glow glass-effect'
                 }`}
+                title={sidebarCollapsed ? 'الإعدادات' : ''}
               >
                 <div className="flex items-center gap-3">
                   <Settings className={`w-5 h-5 ${currentView === 'settings' ? 'animate-pulse-soft' : ''}`} />
-                  <span className="font-medium">الإعدادات</span>
+                  {!sidebarCollapsed && <span className="font-medium">الإعدادات</span>}
                 </div>
-                <span className={`text-xs px-2 py-1 rounded-full animate-scale-in hover-scale ${
-                  currentView === 'settings' 
-                    ? 'bg-emerald-200 text-emerald-800' 
-                    : 'bg-slate-200 text-slate-700'
-                }`}>
-                  <Settings className="w-3 h-3" />
-                </span>
+                {!sidebarCollapsed && (
+                  <span className={`text-xs px-2 py-1 rounded-full animate-scale-in hover-scale ${
+                    currentView === 'settings' 
+                      ? 'bg-emerald-200 text-emerald-800' 
+                      : 'bg-slate-200 text-slate-700'
+                  }`}>
+                    <Settings className="w-3 h-3" />
+                  </span>
+                )}
               </button>
             </nav>
           </div>
