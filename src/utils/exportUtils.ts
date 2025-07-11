@@ -734,7 +734,14 @@ export const exportDatabaseSQL = async () => {
           `'${escapeSQLString(tape.duration)}'`,
           `'${escapeSQLString(tape.category)}'`,
           tape.sequence_relation ? `'${escapeSQLString(tape.sequence_relation)}'` : 'NULL',
-          `'${escapeSQLString(tape.audio_quality)}'`,
+          `'${escapeSQLString(tape.audio_quality
+          )
+        ]
+      }
+      )
+    }
+  }
+})}'`,
           `'${JSON.stringify(tape.question_types).replace(/'/g, "''")}'`,
           tape.transcription_text ? `'${escapeSQLString(tape.transcription_text)}'` : 'NULL',
           `'${JSON.stringify(tape.subject_classification).replace(/'/g, "''")}'`,
