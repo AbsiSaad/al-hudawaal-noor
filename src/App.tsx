@@ -5,7 +5,6 @@ import { TapeCard } from './components/TapeCard';
 import { TapeDetails } from './components/TapeDetails';
 import { TapeEditForm } from './components/TapeEditForm';
 import { DeleteConfirmDialog } from './components/DeleteConfirmDialog';
-import { ToolsMenu } from './components/ToolsMenu';
 import { SearchFiltersComponent } from './components/SearchFilters';
 import { Dashboard } from './components/Dashboard';
 import { ExcelImport } from './components/ExcelImport';
@@ -18,7 +17,6 @@ import { UserMenu } from './components/UserMenu';
 import { useTapes } from './hooks/useTapes';
 import { Tape, SearchFilters } from './types/Tape';
 import { exportTapesPDF, exportTapesExcel, exportFilteredData, exportDashboardAnalytics } from './utils/exportUtils';
-import { exportWordTemplate, exportComprehensiveWordReport } from './utils/wordExportUtils';
 import { logSystemActivity } from './services/activityLogService';
 
 type View = 'dashboard' | 'tapes' | 'search' | 'settings' | 'activity' | 'favorites';
@@ -111,28 +109,6 @@ function AppContent() {
       });
       setTimeout(() => setNotification(null), 5000);
     }
-  };
-
-  const handleMoveToProperties = () => {
-    setNotification({ message: 'سيتم إضافة نافذة الخصائص قريباً', type: 'info' });
-    setTimeout(() => setNotification(null), 3000);
-  };
-
-  const handleExportWordTemplate = () => {
-    try {
-      exportWordTemplate();
-      setNotification({ message: 'تم تصدير قالب Word بنجاح', type: 'success' });
-    } catch (error) {
-      setNotification({ message: 'حدث خطأ في تصدير القالب', type: 'error' });
-    }
-    setTimeout(() => setNotification(null), 3000);
-  };
-
-  const handleExportComprehensiveReport = () => {
-    const filteredTapes = filterTapesByTimeRange(tapes, selectedTimeRange);
-    exportComprehensiveWordReport(filteredTapes);
-    setNotification({ message: 'تم تصدير التقرير الشامل بنجاح', type: 'success' });
-    setTimeout(() => setNotification(null), 3000);
   };
 
   const handleExcelImport = async (importedTapes: Omit<Tape, 'id' | 'created_at' | 'updated_at'>[]) => {
@@ -384,18 +360,6 @@ function AppContent() {
         <div className="flex gap-8">
           {/* Sidebar */}
           <div className={`${sidebarCollapsed ? 'w-16' : 'w-64'} flex-shrink-0 animate-slide-in-left transition-all duration-300`}>
-            {/* Tools Menu */}
-            <div className="mb-4">
-              <ToolsMenu
-                onExportPDF={() => handleExport('pdf')}
-                onExportExcel={() => handleExport('excel')}
-                onImportExcel={() => setShowExcelImport(true)}
-                onExportWordTemplate={handleExportWordTemplate}
-                onExportComprehensiveReport={handleExportComprehensiveReport}
-                onMoveToProperties={handleMoveToProperties}
-              />
-            </div>
-            
             {/* Sidebar Toggle Button */}
             <div className="mb-4">
               <button
