@@ -16,7 +16,7 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { UserMenu } from './components/UserMenu';
 import { useTapes } from './hooks/useTapes';
 import { Tape, SearchFilters } from './types/Tape';
-import { exportTapesPDF, exportTapesExcel, exportFilteredData, exportDashboardAnalytics } from './utils/exportUtils';
+import { exportTapesPDF, exportTapesExcel, exportFilteredData, exportDashboardAnalytics, exportWordTemplate, exportComprehensiveWordReport } from './utils/exportUtils';
 import { logSystemActivity } from './services/activityLogService';
 
 type View = 'dashboard' | 'tapes' | 'search' | 'settings' | 'activity' | 'favorites';
@@ -44,6 +44,7 @@ function AppContent() {
   const [searchFilters, setSearchFilters] = useState<SearchFilters>({});
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [showToolsMenu, setShowToolsMenu] = useState(false);
 
   useEffect(() => {
     setIsLoaded(true);
@@ -105,6 +106,42 @@ function AppContent() {
       console.error('Export error:', error);
       setNotification({ 
         message: `حدث خطأ في تصدير البيانات: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`, 
+        type: 'error' 
+      });
+      setTimeout(() => setNotification(null), 5000);
+    }
+  };
+
+  const handleWordTemplate = () => {
+    try {
+      exportWordTemplate();
+      setNotification({ 
+        message: 'تم تصدير قالب Word بنجاح', 
+        type: 'success' 
+      });
+      setTimeout(() => setNotification(null), 3000);
+    } catch (error) {
+      console.error('Word template export error:', error);
+      setNotification({ 
+        message: `حدث خطأ في تصدير القالب: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`, 
+        type: 'error' 
+      });
+      setTimeout(() => setNotification(null), 5000);
+    }
+  };
+
+  const handleComprehensiveReport = () => {
+    try {
+      exportComprehensiveWordReport(tapes);
+      setNotification({ 
+        message: 'تم تصدير التقرير الشامل بصيغة Word بنجاح', 
+        type: 'success' 
+      });
+      setTimeout(() => setNotification(null), 3000);
+    } catch (error) {
+      console.error('Comprehensive report export error:', error);
+      setNotification({ 
+        message: `حدث خطأ في تصدير التقرير: ${error instanceof Error ? error.message : 'خطأ غير معروف'}`, 
         type: 'error' 
       });
       setTimeout(() => setNotification(null), 5000);
@@ -310,34 +347,126 @@ function AppContent() {
             
             <div className="flex items-center gap-4 animate-slide-in-right">
               {/* Export buttons - hidden on mobile */}
-              <div className="hidden lg:flex items-center gap-2">
-                <button
-                  onClick={() => handleExport('pdf')}
-                  className="px-3 py-1.5 text-xs text-slate-700 bg-white/90 backdrop-blur-sm rounded-lg hover:bg-red-50 hover:text-red-600 transition-all duration-200 flex items-center gap-1.5 border border-slate-200 shadow-sm hover-lift"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  تصدير PDF
-                </button>
-                <button
-                  onClick={() => handleExport('excel')}
-                  className="px-3 py-1.5 text-xs text-slate-700 bg-white/90 backdrop-blur-sm rounded-lg hover:bg-emerald-50 hover:text-emerald-600 transition-all duration-200 flex items-center gap-1.5 border border-slate-200 shadow-sm hover-lift"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  تصدير Excel
-                </button>
+              <div className="hidden lg:flex items-center gap-2 relative">
+                {/* Tools Menu */}
+                <div className="relative">
+                  <button
+                    onClick={() => setShowToolsMenu(!showToolsMenu)}
+                    className="px-3 py-1.5 text-xs text-slate-700 bg-white/90 backdrop-blur-sm rounded-lg hover:bg-blue-50 hover:text-blue-600 transition-all duration-200 flex items-center gap-1.5 border border-slate-200 shadow-sm hover-lift"
+                  >
+                    <Settings className="w-3.5 h-3.5" />
+                    الأدوات
+                    <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${showToolsMenu ? 'rotate-180' : ''}`} />
+                  </button>
+                  
+                  {showToolsMenu && (
+                    <>
+                      {/* Backdrop */}
+                      <div 
+                        className="fixed inset-0 z-40" 
+                        onClick={() => setShowToolsMenu(false)}
+                      />
+                      
+                      {/* Dropdown Menu */}
+                      <div className="absolute top-full left-0 mt-2 w-64 bg-white rounded-xl shadow-2xl border border-slate-200 z-50 overflow-hidden animate-bounce-in">
+                        <div className="p-2">
+                          <div className="text-xs font-semibold text-slate-500 px-3 py-2 border-b border-slate-100">
+                            أدوات التصدير والاستيراد
+                          </div>
+                          
+                          {/* Export Section */}
+                          <div className="py-1">
+                            <button
+                              onClick={() => {
+                                handleExport('pdf');
+                                setShowToolsMenu(false);
+                              }}
+                              className="w-full px-3 py-2 text-right hover:bg-red-50 transition-all duration-200 flex items-center gap-3 text-slate-700 hover:text-red-600 rounded-lg"
+                            >
+                              <div className="p-1.5 bg-red-100 rounded-lg">
+                                <Download className="w-3.5 h-3.5 text-red-600" />
+                              </div>
+                              <div>
+                                <span className="font-medium text-sm">تصدير PDF</span>
+                                <p className="text-xs text-slate-500">تصدير البيانات بصيغة PDF</p>
+                              </div>
+                            </button>
+                            
+                            <button
+                              onClick={() => {
+                                handleExport('excel');
+                                setShowToolsMenu(false);
+                              }}
+                              className="w-full px-3 py-2 text-right hover:bg-emerald-50 transition-all duration-200 flex items-center gap-3 text-slate-700 hover:text-emerald-600 rounded-lg"
+                            >
+                              <div className="p-1.5 bg-emerald-100 rounded-lg">
+                                <Download className="w-3.5 h-3.5 text-emerald-600" />
+                              </div>
+                              <div>
+                                <span className="font-medium text-sm">تصدير Excel</span>
+                                <p className="text-xs text-slate-500">تصدير البيانات بصيغة Excel</p>
+                              </div>
+                            </button>
+                            
+                            <button
+                              onClick={() => {
+                                handleWordTemplate();
+                                setShowToolsMenu(false);
+                              }}
+                              className="w-full px-3 py-2 text-right hover:bg-blue-50 transition-all duration-200 flex items-center gap-3 text-slate-700 hover:text-blue-600 rounded-lg"
+                            >
+                              <div className="p-1.5 bg-blue-100 rounded-lg">
+                                <FileText className="w-3.5 h-3.5 text-blue-600" />
+                              </div>
+                              <div>
+                                <span className="font-medium text-sm">قالب Word</span>
+                                <p className="text-xs text-slate-500">قالب لتعبئة بيانات الشريط يدوياً</p>
+                              </div>
+                            </button>
+                            
+                            <button
+                              onClick={() => {
+                                handleComprehensiveReport();
+                                setShowToolsMenu(false);
+                              }}
+                              className="w-full px-3 py-2 text-right hover:bg-purple-50 transition-all duration-200 flex items-center gap-3 text-slate-700 hover:text-purple-600 rounded-lg"
+                            >
+                              <div className="p-1.5 bg-purple-100 rounded-lg">
+                                <BarChart3 className="w-3.5 h-3.5 text-purple-600" />
+                              </div>
+                              <div>
+                                <span className="font-medium text-sm">تقرير شامل Word</span>
+                                <p className="text-xs text-slate-500">تقرير تفصيلي بصيغة Word</p>
+                              </div>
+                            </button>
+                          </div>
+                          
+                          {/* Import Section */}
+                          <div className="border-t border-slate-100 pt-1">
+                            <button
+                              onClick={() => {
+                                setShowExcelImport(true);
+                                setShowToolsMenu(false);
+                              }}
+                              className="w-full px-3 py-2 text-right hover:bg-orange-50 transition-all duration-200 flex items-center gap-3 text-slate-700 hover:text-orange-600 rounded-lg"
+                            >
+                              <div className="p-1.5 bg-orange-100 rounded-lg">
+                                <Upload className="w-3.5 h-3.5 text-orange-600" />
+                              </div>
+                              <div>
+                                <span className="font-medium text-sm">استيراد Excel</span>
+                                <p className="text-xs text-slate-500">استيراد البيانات من ملف Excel</p>
+                              </div>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
               </div>
               
               {/* Add tape button - responsive */}
-              <div className="hidden sm:block">
-                <button
-                  onClick={() => setShowExcelImport(true)}
-                  className="px-3 py-1.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200 flex items-center gap-1.5 shadow-md hover-lift text-xs"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  استيراد Excel
-                </button>
-              </div>
-              
               <button
                 onClick={() => setShowTapeForm(true)}
                 className="px-3 py-1.5 bg-emerald-gradient text-white rounded-lg hover:shadow-emerald transition-all duration-200 flex items-center gap-1.5 shadow-md hover-lift text-xs"
