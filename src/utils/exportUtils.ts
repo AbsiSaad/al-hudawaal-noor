@@ -436,8 +436,6 @@ export const exportWordTemplate = () => {
           heading: HeadingLevel.HEADING_1,
           spacing: { before: 400, after: 200 }
         }),
-          ],
-        }),
         
         // Editing Section
         new Paragraph({
