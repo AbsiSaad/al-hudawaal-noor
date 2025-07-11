@@ -384,18 +384,6 @@ function AppContent() {
         <div className="flex gap-8">
           {/* Sidebar */}
           <div className={`${sidebarCollapsed ? 'w-16' : 'w-64'} flex-shrink-0 animate-slide-in-left transition-all duration-300`}>
-            {/* Tools Menu */}
-            <div className="mb-4">
-              <ToolsMenu
-                onExportPDF={() => handleExport('pdf')}
-                onExportExcel={() => handleExport('excel')}
-                onImportExcel={() => setShowExcelImport(true)}
-                onExportWordTemplate={handleExportWordTemplate}
-                onExportComprehensiveReport={handleExportComprehensiveReport}
-                onMoveToProperties={handleMoveToProperties}
-              />
-            </div>
-            
             {/* Sidebar Toggle Button */}
             <div className="mb-4">
               <button
@@ -463,6 +451,20 @@ function AppContent() {
                   )}
                 </button>
               ))}
+              
+              {/* Tools Menu - appears under البحث المتقدم */}
+              {currentView === 'search' && (
+                <div className="mt-4 pt-4 border-t border-slate-200">
+                  <ToolsMenu
+                    onExportPDF={() => handleExport('pdf')}
+                    onExportExcel={() => handleExport('excel')}
+                    onImportExcel={() => setShowExcelImport(true)}
+                    onExportWordTemplate={handleExportWordTemplate}
+                    onExportComprehensiveReport={handleExportComprehensiveReport}
+                    onMoveToProperties={handleMoveToProperties}
+                  />
+                </div>
+              )}
               
               {/* Settings button */}
               <button
