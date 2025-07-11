@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import { Tape } from '../types/Tape';
 import { supabase } from '../lib/supabase';
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, Table, TableRow, TableCell, WidthType, BorderStyle } from 'docx';
 
 // Extend jsPDF type to include autoTable
 declare module 'jspdf' {
@@ -338,6 +339,344 @@ export const exportDetailedReportPDF = (tapes: Tape[]) => {
   doc.save(`تقرير_تفصيلي_${new Date().toISOString().split('T')[0]}.pdf`);
 };
 
+// Word Template Export Function
+export const exportWordTemplate = () => {
+  const doc = new Document({
+    sections: [{
+      properties: {},
+      children: [
+        new Paragraph({
+          text: "قالب بيانات الشريط الصوتي",
+          heading: HeadingLevel.TITLE,
+          alignment: AlignmentType.CENTER,
+        }),
+        new Paragraph({
+          text: "أرشيف الهدى والنور - للشيخ محمد ناصر الدين الألباني",
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 400 }
+        }),
+        
+        // General Information Section
+        new Paragraph({
+          text: "البيانات العامة",
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("رقم الشريط:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("التصنيف:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("الطول الزمني:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("جودة الصوت:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("الموضوع الرئيسي:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] })
+              ]
+            })
+          ]
+        }),
+        
+        // Study Section
+        new Paragraph({
+          text: "دراسة المادة الصوتية",
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("المكلف بالدراسة:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("طول المادة بعد الدراسة:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] })
+              ]
+            }),
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("تقييم المادة (1-5):")] }),
+                new TableCell({ children: [new Paragraph("_________________")] })
+              ]
+            })
+          ]
+        }),
+        
+        // Notes Section
+        new Paragraph({
+          text: "ملاحظات إضافية",
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+          ],
+        }),
+        
+        // Editing Section
+        new Paragraph({
+          text: "التحرير الصوتي",
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("المكلف بالتحرير:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] }),
+              ],
+            }),
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("طول المادة بعد التحرير:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] }),
+              ],
+            }),
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("نوع الشوشرة:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] }),
+              ],
+            }),
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("حالة إزالة الشوشرة:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] }),
+              ],
+            }),
+          ],
+        }),
+        
+        // Broadcasting Section
+        new Paragraph({
+          text: "البث المسموع",
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("تقييم إمكانية البث:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] }),
+              ],
+            }),
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("المكلف بالموافقة على البث:")] }),
+                new TableCell({ children: [new Paragraph("_________________")] }),
+              ],
+            }),
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph("موافق للبث:")] }),
+                new TableCell({ children: [new Paragraph("☐ نعم  ☐ لا")] }),
+              ],
+            }),
+          ],
+        }),
+        
+        // Footer
+        new Paragraph({
+          text: `تاريخ الإنشاء: ${new Date().toLocaleDateString('ar-SA')}`,
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 600 }
+        }),
+      ],
+    }],
+  });
+
+  Packer.toBlob(doc).then(blob => {
+    saveAs(blob, `قالب_بيانات_الشريط_${new Date().toISOString().split('T')[0]}.docx`);
+  });
+};
+        
+// Comprehensive Word Report Export Function
+export const exportComprehensiveWordReport = (tapes: Tape[]) => {
+  const stats = calculateStatistics(tapes);
+  
+  const doc = new Document({
+    sections: [{
+      properties: {},
+      children: [
+        new Paragraph({
+          text: "التقرير الشامل لأرشيف الهدى والنور",
+          heading: HeadingLevel.TITLE,
+          alignment: AlignmentType.CENTER,
+        }),
+        new Paragraph({
+          text: "للشيخ محمد ناصر الدين الألباني",
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 200 }
+        }),
+        new Paragraph({
+          text: `تاريخ التقرير: ${new Date().toLocaleDateString('ar-SA')}`,
+          alignment: AlignmentType.CENTER,
+          spacing: { after: 400 }
+        }),
+        
+        // Executive Summary
+        new Paragraph({
+          text: "الملخص التنفيذي",
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        
+        new Paragraph({
+          children: [
+            new TextRun({ text: "إجمالي الأشرطة: ", bold: true }),
+            new TextRun({ text: stats.totalTapes.toString() }),
+          ],
+        }),
+        new Paragraph({
+          children: [
+            new TextRun({ text: "إجمالي الوقت: ", bold: true }),
+            new TextRun({ text: stats.totalDuration }),
+          ],
+        }),
+        new Paragraph({
+          children: [
+            new TextRun({ text: "متوسط طول الشريط: ", bold: true }),
+            new TextRun({ text: stats.averageDuration }),
+          ],
+        }),
+        
+        // Category Analysis
+        new Paragraph({
+          text: "تحليل التصنيفات",
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph({ text: "التصنيف", alignment: AlignmentType.CENTER })] }),
+                new TableCell({ children: [new Paragraph({ text: "العدد", alignment: AlignmentType.CENTER })] }),
+                new TableCell({ children: [new Paragraph({ text: "النسبة المئوية", alignment: AlignmentType.CENTER })] }),
+              ],
+            }),
+            ...Object.entries(stats.categoryStats).map(([category, data]) => 
+              new TableRow({
+                children: [
+                  new TableCell({ children: [new Paragraph(category)] }),
+                  new TableCell({ children: [new Paragraph({ text: data.count.toString(), alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: `${((data.count / stats.totalTapes) * 100).toFixed(1)}%`, alignment: AlignmentType.CENTER })] }),
+                ],
+              })
+            ),
+          ],
+        }),
+        
+        // Quality Analysis
+        new Paragraph({
+          text: "تحليل جودة الصوت",
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        
+        new Table({
+          width: { size: 100, type: WidthType.PERCENTAGE },
+          rows: [
+            new TableRow({
+              children: [
+                new TableCell({ children: [new Paragraph({ text: "جودة الصوت", alignment: AlignmentType.CENTER })] }),
+                new TableCell({ children: [new Paragraph({ text: "العدد", alignment: AlignmentType.CENTER })] }),
+                new TableCell({ children: [new Paragraph({ text: "النسبة المئوية", alignment: AlignmentType.CENTER })] }),
+              ],
+            }),
+            ...Object.entries(stats.qualityStats).map(([quality, count]) => 
+              new TableRow({
+                children: [
+                  new TableCell({ children: [new Paragraph(quality)] }),
+                  new TableCell({ children: [new Paragraph({ text: count.toString(), alignment: AlignmentType.CENTER })] }),
+                  new TableCell({ children: [new Paragraph({ text: `${((count / stats.totalTapes) * 100).toFixed(1)}%`, alignment: AlignmentType.CENTER })] }),
+                ],
+              })
+            ),
+          ],
+        }),
+        
+        // Processing Status
+        new Paragraph({
+          text: "حالة المعالجة",
+          heading: HeadingLevel.HEADING_1,
+          spacing: { before: 400, after: 200 }
+        }),
+        
+        new Paragraph({
+          children: [
+            new TextRun({ text: "الأشرطة المدروسة: ", bold: true }),
+            new TextRun({ text: `${stats.processingStats.withStudy} (${((stats.processingStats.withStudy / stats.totalTapes) * 100).toFixed(1)}%)` }),
+          ],
+        }),
+        new Paragraph({
+          children: [
+            new TextRun({ text: "الأشرطة المحررة: ", bold: true }),
+            new TextRun({ text: `${stats.processingStats.withEditing} (${((stats.processingStats.withEditing / stats.totalTapes) * 100).toFixed(1)}%)` }),
+          ],
+        }),
+        new Paragraph({
+          children: [
+            new TextRun({ text: "الأشرطة بها ماركات: ", bold: true }),
+            new TextRun({ text: `${stats.processingStats.withMarkers} (${((stats.processingStats.withMarkers / stats.totalTapes) * 100).toFixed(1)}%)` }),
+          ],
+        }),
+        new Paragraph({
+          children: [
+            new TextRun({ text: "الأشرطة المقيمة للبث: ", bold: true }),
+            new TextRun({ text: `${stats.processingStats.withBroadcastEval} (${((stats.processingStats.withBroadcastEval / stats.totalTapes) * 100).toFixed(1)}%)` }),
+          ],
+        }),
+        
+        // Footer
+        new Paragraph({
+          text: "انتهاء التقرير",
+          alignment: AlignmentType.CENTER,
+          spacing: { before: 600 }
+        }),
+      ],
+    }],
+  });
+
+  Packer.toBlob(doc).then(blob => {
+    saveAs(blob, `تقرير_شامل_${new Date().toISOString().split('T')[0]}.docx`);
+  });
+};
+        new Paragraph({
 // SQL Export Functions
 export const exportDatabaseSQL = async () => {
   try {
